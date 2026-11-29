@@ -3,6 +3,7 @@ import { Calendar, Compass, Flame, Sparkles, Timer } from 'lucide-react';
 import { TaskeenItem } from '../types';
 import { TodoItem } from './TodoQiblaReportsView';
 import { SadaqahEntry } from './ToolsView';
+import { getHijriDate, hijriLabel, nextIslamicEvent } from '../lib/hijri';
 import { AsrMadhab, CalculationMethod, computePrayerTimesForPrefs, OfflinePrayerTimes, PrayerPrefsInput } from '../lib/prayerTimes';
 import { getLocalDateKey } from '../lib/date';
 import { DashboardWidgetsPrefs, DEFAULT_DASHBOARD_WIDGETS } from './SettingsView';
@@ -49,19 +50,7 @@ const PRAYER_LABELS: { key: PrayerName; bn: string; apiKey: keyof PrayerTimes; f
 ];
 
 export function getHijriLabel(date = new Date()): string {
-  try {
-    return new Intl.DateTimeFormat('bn-BD-u-ca-islamic-uma', {
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-    }).format(date);
-  } catch {
-    return new Intl.DateTimeFormat('en-u-ca-islamic-uma', {
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-    }).format(date);
-  }
+  return hijriLabel(date);
 }
 
 function getNextPrayerInfo(prayerTimes: PrayerTimes | null) {
@@ -92,35 +81,6 @@ function getNextPrayerInfo(prayerTimes: PrayerTimes | null) {
     time: prayerTimes ? prayerTimes.Fajr.slice(0, 5) : '05:05',
     remaining: 'রাতের ইবাদত ও তাহাজ্জুদের সময়',
   };
-}
-
-function getUpcomingIslamicEvents(daysAhead = 60) {
-  const events: { id: string; name: string; hijri: string; daysLeft: number }[] = [];
-  const today = new Date();
-  for (let i = 0; i <= daysAhead; i++) {
-    const d = new Date(today);
-    d.setDate(today.getDate() + i);
-    try {
-      const parts = new Intl.DateTimeFormat('en-u-ca-islamic-uma', {
-        day: 'numeric',
-        month: 'numeric',
-      }).formatToParts(d);
-      const day = parseInt(parts.find((p) => p.type === 'day')?.value || '0', 10);
-      const month = parseInt(parts.find((p) => p.type === 'month')?.value || '0', 10);
-
-      const add = (name: string) =>
-        events.push({ id: `${month}-${day}-${i}`, name, hijri: getHijriLabel(d), daysLeft: i });
-
-      if (month === 1 && day === 10) add('আশুরা (১০ মুহাররম)');
-      if (month === 8 && day === 15) add('শবে বরাত (১৫ শাবান)');
-      if (month === 9 && day === 1) add('রমজানুল মুবারক শুরু');
-      if (month === 9 && day === 27) add('লাইলাতুল কদর (সম্ভাব্য)');
-      if (month === 10 && day === 1) add('ঈদুল ফিতর');
-      if (month === 12 && day === 9) add('আরাফার দিন (৯ জিলহজ)');
-      if (month === 12 && day === 10) add('ঈদুল আযহা');
-    } catch {}
-  }
-  return events[0] || null;
 }
 
 export default function DashboardView({
@@ -165,7 +125,7 @@ export default function DashboardView({
   );
 
   const nextPrayer = useMemo(() => getNextPrayerInfo(prayerTimes), [prayerTimes]);
-  const nextEvent = useMemo(() => getUpcomingIslamicEvents(60), []);
+  const nextEvent = useMemo(() => nextIslamicEvent(400), []);
 
   const streakDays = useMemo(() => {
     let streak = 0;
@@ -191,15 +151,15 @@ export default function DashboardView({
   const fastingLabel = useMemo(() => {
     const now = new Date();
     const dow = now.getDay(); // 1=Mon, 4=Thu
-    try {
-      const parts = new Intl.DateTimeFormat('en-u-ca-islamic-uma', { day: 'numeric', month: 'numeric' }).formatToParts(now);
-      const hDay = parseInt(parts.find((p) => p.type === 'day')?.value || '0', 10);
-      const hMonth = parseInt(parts.find((p) => p.type === 'month')?.value || '0', 10);
+    const h = getHijriDate(now);
+    if (h) {
+      const hDay = h.day;
+      const hMonth = h.month;
       if (hMonth === 9) return 'পবিত্র রমজান মাস';
-      if (hMonth === 12 && hDay === 9) return 'ইয়াওমে আরাফা (সুন্নাহ রোজা)';
+      if (hMonth === 12 && hDay === 9) return 'ইয়াওমে আরাফা (সুন্নাহ রোজা)';
       if (hMonth === 1 && (hDay === 9 || hDay === 10)) return 'আশুরার সুন্নাহ রোজা';
-      if (hDay === 13 || hDay === 14 || hDay === 15) return `আইয়ামে বীজ (${hDay} হিজরি)`;
-    } catch {}
+      if (hDay === 13 || hDay === 14 || hDay === 15) return `আইয়ামে বীজ (${hDay.toLocaleString('bn-BD')} হিজরি)`;
+    }
     if (dow === 1) return 'সোমবারের সুন্নাহ রোজা';
     if (dow === 4) return 'বৃহস্পতিবারের সুন্নাহ রোজা';
     return 'নফল / সুন্নাহ রোজা ট্র্যাকার';
@@ -409,7 +369,7 @@ export default function DashboardView({
                   </div>
                   <div className="text-xs opacity-85 pt-1.5 border-t border-[#0E5A45]/15">
                     {nextEvent
-                      ? `আসন্ন দিবস: ${nextEvent.name} (${nextEvent.daysLeft === 0 ? 'আজ' : `${nextEvent.daysLeft} দিন বাকি`})`
+                      ? `আসন্ন দিবস: ${nextEvent.name} (${nextEvent.daysLeft === 0 ? 'আজ' : `${nextEvent.daysLeft.toLocaleString('bn-BD')} দিন বাকি`})`
                       : 'আগামী ৬০ দিনে বিশেষ দিবস নেই'}
                   </div>
                 </div>

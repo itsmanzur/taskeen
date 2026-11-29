@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import { CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, Clock, Compass, History, MapPin, Minus, Plus } from 'lucide-react';
+import { getHijriDate, getHijriOffset, HIJRI_MONTHS_BN, setHijriOffset } from '../lib/hijri';
 import { PrayerDay, PrayerName, PrayerStatus, PrayerTimes } from './DashboardView';
 import { getLocalDateKey } from '../lib/date';
 import {
@@ -177,12 +178,12 @@ export default function SalahQiblaView({
       let hijriDay = 0;
       let hijriMonth = 0;
       let hijriLabel = '';
-      try {
-        const parts = new Intl.DateTimeFormat('en-u-ca-islamic-uma', { day: 'numeric', month: 'numeric' }).formatToParts(date);
-        hijriDay = parseInt(parts.find((p) => p.type === 'day')?.value || '0', 10);
-        hijriMonth = parseInt(parts.find((p) => p.type === 'month')?.value || '0', 10);
-        hijriLabel = new Intl.DateTimeFormat('bn-BD-u-ca-islamic-uma', { day: 'numeric', month: 'short' }).format(date);
-      } catch {}
+      const hj = getHijriDate(date);
+      if (hj) {
+        hijriDay = hj.day;
+        hijriMonth = hj.month;
+        hijriLabel = `${hj.day.toLocaleString('bn-BD')} ${HIJRI_MONTHS_BN[hj.month - 1]}`;
+      }
 
       let bnDate = '';
       try {
@@ -607,6 +608,23 @@ export default function SalahQiblaView({
               <option key={c.name} value={c.name}>শহর: {c.name}</option>
             ))}
           </select>
+          <label className="block space-y-1">
+            <span className="opacity-75">হিজরি তারিখ সমন্বয় (চাঁদ দেখা অনুযায়ী)</span>
+            <select
+              defaultValue={getHijriOffset()}
+              onChange={(e) => {
+                setHijriOffset(Number(e.target.value));
+                onNotify('হিজরি তারিখ সমন্বয় সেভ হয়েছে — অন্য পাতায় গেলে সব জায়গায় আপডেট হবে');
+              }}
+              className="w-full px-3 py-2 rounded-xl border border-[#D2DDD8] bg-transparent"
+            >
+              <option value={-2}>২ দিন পিছিয়ে</option>
+              <option value={-1}>১ দিন পিছিয়ে (বাংলাদেশে প্রায়ই)</option>
+              <option value={0}>সৌদি (উম্মুল কুরা) অনুযায়ী</option>
+              <option value={1}>১ দিন এগিয়ে</option>
+              <option value={2}>২ দিন এগিয়ে</option>
+            </select>
+          </label>
           <button
             onClick={() => {
               if (!navigator.geolocation) {
