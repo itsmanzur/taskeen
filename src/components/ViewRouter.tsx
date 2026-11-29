@@ -2,6 +2,7 @@ import { PeerReviews } from '../hooks/usePeerReviews';
 import { DuaListsApi } from '../hooks/useDuaLists';
 import ListsView from './ListsView';
 import RamadanView from './RamadanView';
+import { TodayDuaApi } from '../hooks/useTodayDua';
 import { GlobalShortcutsApi } from '../hooks/useGlobalShortcuts';
 import { RamadanStateApi } from '../hooks/useRamadanState';
 import { Dispatch, SetStateAction } from 'react';
@@ -49,6 +50,8 @@ export interface ViewRouterProps {
   duaLists: DuaListsApi;
   ramadan: RamadanStateApi;
   globalShortcuts: GlobalShortcutsApi;
+  todayDua: TodayDuaApi;
+  onOpenFocus: () => void;
   corrections: CorrectionsApi;
   exportReview: () => void;
   tadabburNotes: Record<string, string>;
@@ -81,7 +84,7 @@ export interface ViewRouterProps {
 export default function ViewRouter(props: ViewRouterProps) {
   const {
     activeView, setActiveView, darkMode, theme, changeTheme, uiPrefs, updateUiPrefs, notify, items,
-    library, reading, amal, notesApi, favorites, setFavorites, review, peer, duaLists, ramadan, globalShortcuts, corrections, exportReview,
+    library, reading, amal, notesApi, favorites, setFavorites, review, peer, duaLists, ramadan, globalShortcuts, todayDua, onOpenFocus, corrections, exportReview,
     tadabburNotes, setTadabburNotes, setCounts, dailyDone, setDailyDone, reminders, setReminders,
     target, setTarget, currentCount, totalCount, incrementTasbih, audio, privacyBlur, setPrivacyBlur,
     hasPin, nativeDbHash, nativeDbVerified, exportJson, onSelectItem, onOpenShare, onOpenPin,
@@ -123,6 +126,8 @@ export default function ViewRouter(props: ViewRouterProps) {
                 return { ...p, [todayKey]: next };
               });
             }}
+            todayDua={todayDua.dua}
+            onOpenTodayDua={(it) => { onSelectItem(it); setActiveView('library'); }}
             onNavigate={(v) => setActiveView(v)}
             widgets={{ ...DEFAULT_DASHBOARD_WIDGETS, ...(uiPrefs.dashboardWidgets || {}) }}
           />
@@ -273,6 +278,7 @@ export default function ViewRouter(props: ViewRouterProps) {
             peer={peer}
             corrections={corrections}
             onExportReview={exportReview}
+            onOpenFocus={onOpenFocus}
             tadabburNotes={tadabburNotes}
             setTadabburNotes={setTadabburNotes}
             setCounts={setCounts}

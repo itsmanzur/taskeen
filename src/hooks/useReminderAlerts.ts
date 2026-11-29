@@ -6,9 +6,9 @@ import { getLocalDateKey } from '../lib/date';
 import { Notify } from '../lib/constants';
 
 /** Periodic zikr reminders + prayer-time alerts + tray "next prayer" label. */
-export function useReminderAlerts(reminders: ReminderSettings, notify: Notify) {
+export function useReminderAlerts(reminders: ReminderSettings, notify: Notify, muteZikr = false) {
   useEffect(() => {
-    if (!reminders.enabled || reminders.silent) return;
+    if (!reminders.enabled || reminders.silent || muteZikr) return;
     const mins = Math.max(15, Number(reminders.interval) || 60);
     const id = window.setInterval(() => {
       const isFriday = new Date().getDay() === 5;
@@ -21,7 +21,7 @@ export function useReminderAlerts(reminders: ReminderSettings, notify: Notify) {
       invoke('send_reminder_notification', { title, body }).catch(() => {});
     }, mins * 60 * 1000);
     return () => window.clearInterval(id);
-  }, [reminders]);
+  }, [reminders, muteZikr]);
 
   const lastPrayerAlertRef = useRef<string>('');
   useEffect(() => {

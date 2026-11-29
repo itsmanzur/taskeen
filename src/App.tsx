@@ -29,6 +29,8 @@ import { useReminderAlerts } from './hooks/useReminderAlerts';
 import { useHijriReminders } from './hooks/useHijriReminders';
 import { useTasbihHistory } from './hooks/useTasbihHistory';
 import { useGlobalShortcuts } from './hooks/useGlobalShortcuts';
+import { useTodayDua } from './hooks/useTodayDua';
+import FocusSession from './components/FocusSession';
 import { useUiPrefs } from './hooks/useUiPrefs';
 import { useUserDataSync } from './hooks/useUserDataSync';
 import { useCorrections } from './hooks/useCorrections';
@@ -158,12 +160,14 @@ export default function App() {
     counts, setCounts, favorites, setFavorites, dailyDone, setDailyDone,
     tadabburNotes, setTadabburNotes, reminders, setReminders, selectedItem, ...amal,
   });
-  useReminderAlerts(reminders, notify);
-  const hijriRem = useHijriReminders(notify);
+  const [focusOpen, setFocusOpen] = useState<boolean>(false);
+  useReminderAlerts(reminders, notify, focusOpen);
+  const hijriRem = useHijriReminders(notify, focusOpen);
   const autoBackup = useAutoBackup(notify, isLocked);
   const audio = useAudioPlayer(selectedItem, notify);
 
   const tasbihHistory = useTasbihHistory(counts);
+  const todayDua = useTodayDua(displayItems, review.statusOf, focusOpen);
   const bumpTasbih = (background: boolean) => {
     if (!selectedItem) return;
     const nextVal = (counts[selectedItem.id] || 0) + 1;
@@ -194,6 +198,11 @@ export default function App() {
       if (e.ctrlKey && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         searchInputRef.current?.focus();
+        return;
+      }
+      if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'f') {
+        e.preventDefault();
+        if (selectedItem) setFocusOpen((v) => !v);
         return;
       }
       if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 't') {
@@ -320,7 +329,7 @@ export default function App() {
 
         <div className="flex-1 overflow-y-auto ts-scroll-area flex flex-col">
         <ViewRouter
-          {...{ activeView, setActiveView, darkMode, theme, changeTheme, uiPrefs, updateUiPrefs, notify, items: displayItems, library, reading, amal, notesApi, favorites, setFavorites, review, peer, duaLists, ramadan, globalShortcuts, corrections, exportReview, tadabburNotes, setTadabburNotes, setCounts, dailyDone, setDailyDone, reminders, setReminders, target, setTarget, currentCount, totalCount, incrementTasbih, audio, privacyBlur, setPrivacyBlur, nativeDbHash, nativeDbVerified, exportJson }}
+          {...{ activeView, setActiveView, darkMode, theme, changeTheme, uiPrefs, updateUiPrefs, notify, items: displayItems, library, reading, amal, notesApi, favorites, setFavorites, review, peer, duaLists, ramadan, globalShortcuts, todayDua, onOpenFocus: () => setFocusOpen(true), corrections, exportReview, tadabburNotes, setTadabburNotes, setCounts, dailyDone, setDailyDone, reminders, setReminders, target, setTarget, currentCount, totalCount, incrementTasbih, audio, privacyBlur, setPrivacyBlur, nativeDbHash, nativeDbVerified, exportJson }}
           hasPin={Boolean(appPin)}
           onSelectItem={(it) => {
             audio.stop();
@@ -340,6 +349,17 @@ export default function App() {
         <ShareCardModal item={selectedItem} onClose={() => setShowShareModal(false)} notify={notify} />
       )}
 
+      {focusOpen && selectedItem && (
+        <FocusSession
+          item={selectedItem}
+          count={currentCount}
+          target={target}
+          reading={reading}
+          onIncrement={incrementTasbih}
+          onExit={() => setFocusOpen(false)}
+        />
+      )}
+
       {showStatsModal && (
         <StatsModal
           history={tasbihHistory}
@@ -351,7 +371,7 @@ export default function App() {
       )}
 
       {showRemModal && (
-        <ReminderModal hijri={hijriRem} reminders={reminders} setReminders={setReminders} onClose={() => setShowRemModal(false)} notify={notify} />
+        <ReminderModal todayDua={todayDua} hijri={hijriRem} reminders={reminders} setReminders={setReminders} onClose={() => setShowRemModal(false)} notify={notify} />
       )}
 
       {showBackupModal && (

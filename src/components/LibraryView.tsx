@@ -36,6 +36,7 @@ interface LibraryViewProps {
   setDailyDone: SetState<Record<string, boolean>>;
   audio: AudioPlayer;
   onOpenShare: () => void;
+  onOpenFocus: () => void;
   notify: Notify;
 }
 
@@ -49,7 +50,7 @@ export default function LibraryView(props: LibraryViewProps) {
   const {
     darkMode, items, lib, reading, onSelectItem, favorites, setFavorites,
     review, peer, corrections, onExportReview, tadabburNotes, setTadabburNotes, setCounts,
-    target, setTarget, currentCount, totalCount, onIncrementTasbih: incrementTasbih,
+    target, setTarget, currentCount, totalCount, onIncrementTasbih: incrementTasbih, onOpenFocus,
     dailyDone, setDailyDone, audio, onOpenShare, notify,
   } = props;
   const { filteredItems, selectedItem, category, setCategory, emotion, setEmotion, gradeFilter, setGradeFilter, bookFilter, setBookFilter, reviewFilter, setReviewFilter, refFilter, setRefFilter } = lib;
@@ -426,6 +427,7 @@ export default function LibraryView(props: LibraryViewProps) {
                 <span className="text-[#0A4736] font-medium">{currentCount >= target ? 'মাশাআল্লাহ! লক্ষ্য পূর্ণ।' : ''}</span>
                 <button onClick={() => selectedItem && setCounts((p) => ({ ...p, [selectedItem.id]: 0 }))} className="underline opacity-75">রিসেট</button>
               </div>
+              <button onClick={() => onOpenFocus()} disabled={!selectedItem} className="w-full mt-3 py-2 rounded-lg border border-[#0E5A45] text-[#0A4736] text-xs font-semibold disabled:opacity-40">ফোকাস মোড (Ctrl+Shift+F)</button>
             </div>
 
             <div className="border-t border-[#DCE3E0] pt-4">

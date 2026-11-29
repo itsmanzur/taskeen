@@ -10,10 +10,12 @@ const read = <T,>(k: string, fallback: T): T => {
 };
 
 /** Hijri-date reminders (Ayyam al-Bid, Arafah, Ashura, Friday). Own master switch, independent of the zikr interval/silent mode. */
-export function useHijriReminders(notify: (m: string) => void) {
+export function useHijriReminders(notify: (m: string) => void, paused = false) {
   const [prefs, setPrefsState] = useState<HijriReminderPrefs>(() => read(PREFS_KEY, DEFAULT_HIJRI_PREFS));
   const prefsRef = useRef(prefs);
   prefsRef.current = prefs;
+  const pausedRef = useRef(paused);
+  pausedRef.current = paused;
   const notifyRef = useRef(notify);
   notifyRef.current = notify;
   const firedRef = useRef<Record<string, boolean>>(read<Record<string, boolean>>(FIRED_KEY, {}));
@@ -25,6 +27,7 @@ export function useHijriReminders(notify: (m: string) => void) {
 
   useEffect(() => {
     const check = () => {
+      if (pausedRef.current) return; // held back during focus mode; still due afterwards
       const due = dueReminders(new Date(), prefsRef.current, firedRef.current);
       if (!due.length) return;
       const next = { ...firedRef.current };

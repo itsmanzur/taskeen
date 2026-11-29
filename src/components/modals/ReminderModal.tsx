@@ -2,14 +2,17 @@ import { invoke } from '@tauri-apps/api/core';
 import { ReminderSettings } from '../../types';
 import { Notify } from '../../lib/constants';
 import { HijriRemindersApi } from '../../hooks/useHijriReminders';
+import { TodayDuaApi } from '../../hooks/useTodayDua';
 
 export default function ReminderModal({
+  todayDua,
   hijri,
   reminders,
   setReminders,
   onClose,
   notify,
 }: {
+  todayDua: TodayDuaApi;
   hijri: HijriRemindersApi;
   reminders: ReminderSettings;
   setReminders: (r: ReminderSettings) => void;
@@ -34,6 +37,16 @@ export default function ReminderModal({
             </label>
             <label className="flex justify-between"><span>সাইলেন্ট / মিটিং মোড</span><input type="checkbox" checked={reminders.silent} onChange={(e) => setReminders({ ...reminders, silent: e.target.checked })} /></label>
             <label className="flex justify-between"><span>জুমআর দরূদ স্মরণ</span><input type="checkbox" checked={reminders.fridayDurood} onChange={(e) => setReminders({ ...reminders, fridayDurood: e.target.checked })} /></label>
+            <div className="border-t border-[#DCE3E0] pt-3 space-y-2">
+              <label className="flex justify-between font-semibold"><span>আজকের দোয়ার নোটিফিকেশন</span><input type="checkbox" checked={todayDua.prefs.enabled} onChange={(e) => todayDua.setPrefs({ ...todayDua.prefs, enabled: e.target.checked })} /></label>
+              <label className={`flex justify-between items-center ${todayDua.prefs.enabled ? '' : 'opacity-50'}`}>
+                <span>সময়</span>
+                <select disabled={!todayDua.prefs.enabled} value={todayDua.prefs.hour} onChange={(e) => todayDua.setPrefs({ ...todayDua.prefs, hour: Number(e.target.value) })} className="px-2 py-1 rounded border text-xs">
+                  {[5, 6, 7, 8, 9, 10, 12, 15, 18, 20].map((h) => <option key={h} value={h}>{h.toLocaleString('bn-BD', { useGrouping: false })}:০০</option>)}
+                </select>
+              </label>
+              <p className="text-[11px] opacity-70">শুধু "যাচাইকৃত" ও কোনো রিভিউয়ে ত্রুটি-চিহ্নিত নয় এমন দোয়া থেকে প্রতিদিন একটি। ফোকাস মোড চলাকালে নোটিফিকেশন আটকে থাকে, শেষে আসে।</p>
+            </div>
             <div className="border-t border-[#DCE3E0] pt-3 space-y-2">
               <label className="flex justify-between font-semibold"><span>হিজরি দিনের রিমাইন্ডার</span><input type="checkbox" checked={hijri.prefs.enabled} onChange={(e) => hijri.setPrefs({ ...hijri.prefs, enabled: e.target.checked })} /></label>
               <p className="text-[11px] opacity-70">উপরের বিরতি ও সাইলেন্ট মোড থেকে আলাদা। রোজার দিনগুলোর আগের রাত ৮টায় এবং জুমআর সকাল ৭টায় জানাবে; অ্যাপ তখন বন্ধ থাকলে খুললেই জানাবে।</p>

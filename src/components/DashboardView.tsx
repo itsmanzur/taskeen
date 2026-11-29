@@ -39,6 +39,8 @@ interface DashboardViewProps {
   onToggleFasting: () => void;
   onNavigate: (view: 'library' | 'quran' | 'salah' | 'amal' | 'life' | 'reports' | 'settings') => void;
   widgets?: DashboardWidgetsPrefs;
+  todayDua?: TaskeenItem | null;
+  onOpenTodayDua?: (item: TaskeenItem) => void;
 }
 
 const PRAYER_LABELS: { key: PrayerName; bn: string; apiKey: keyof PrayerTimes; fallback: string }[] = [
@@ -101,6 +103,8 @@ export default function DashboardView({
   onToggleFasting,
   onNavigate,
   widgets = DEFAULT_DASHBOARD_WIDGETS,
+  todayDua,
+  onOpenTodayDua,
 }: DashboardViewProps) {
   const todayKey = getLocalDateKey();
   const todayPrayers: PrayerDay = prayers[todayKey] || {
@@ -251,6 +255,20 @@ export default function DashboardView({
               সূরা কাহফ পড়ুন →
             </button>
           </div>
+        </div>
+      )}
+
+      {/* Today's dua: a stable daily pick from the verified entries */}
+      {todayDua && onOpenTodayDua && (
+        <div className="ts-bento-card p-5 flex flex-wrap items-center justify-between gap-4">
+          <div className="space-y-1.5 min-w-0 flex-1">
+            <div className="text-xs font-bold ts-accent-text">আজকের দোয়া</div>
+            <div className="font-serif-bn font-bold text-base">{todayDua.title_bn}</div>
+            <p className="text-xs ts-muted-text line-clamp-2">{todayDua.bangla_meaning}</p>
+            <p className="text-[11px] ts-muted-text">সূত্র: {todayDua.primary_source}</p>
+          </div>
+          <button type="button" onClick={() => onOpenTodayDua(todayDua)}
+            className="px-3.5 py-2 rounded-xl bg-[#0E5A45] text-white text-xs font-semibold hover:bg-[#0A4736] transition">পড়ুন →</button>
         </div>
       )}
 
