@@ -19,6 +19,6 @@ export const EMOTIONS = [
   'সকাল-সন্ধ্যা ও সুরক্ষা',
 ];
 
-export type ViewId = 'dashboard' | 'library' | 'quran' | 'salah' | 'amal' | 'life' | 'notes' | 'reports' | 'settings' | 'about';
+export type ViewId = 'dashboard' | 'library' | 'quran' | 'salah' | 'amal' | 'lists' | 'life' | 'notes' | 'reports' | 'settings' | 'about';
 export type ThemeId = 'andalusia' | 'sandstone' | 'midnight' | 'subhe-sadiq';
 export type Notify = (msg: string, ms?: number) => void;

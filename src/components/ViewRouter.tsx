@@ -1,4 +1,6 @@
 import { PeerReviews } from '../hooks/usePeerReviews';
+import { DuaListsApi } from '../hooks/useDuaLists';
+import ListsView from './ListsView';
 import { Dispatch, SetStateAction } from 'react';
 import { ReminderSettings, TaskeenItem } from '../types';
 import DashboardView from './DashboardView';
@@ -41,6 +43,7 @@ export interface ViewRouterProps {
   setFavorites: SetState<string[]>;
   review: ReviewLedger;
   peer: PeerReviews;
+  duaLists: DuaListsApi;
   corrections: CorrectionsApi;
   exportReview: () => void;
   tadabburNotes: Record<string, string>;
@@ -73,7 +76,7 @@ export interface ViewRouterProps {
 export default function ViewRouter(props: ViewRouterProps) {
   const {
     activeView, setActiveView, darkMode, theme, changeTheme, uiPrefs, updateUiPrefs, notify, items,
-    library, reading, amal, notesApi, favorites, setFavorites, review, peer, corrections, exportReview,
+    library, reading, amal, notesApi, favorites, setFavorites, review, peer, duaLists, corrections, exportReview,
     tadabburNotes, setTadabburNotes, setCounts, dailyDone, setDailyDone, reminders, setReminders,
     target, setTarget, currentCount, totalCount, incrementTasbih, audio, privacyBlur, setPrivacyBlur,
     hasPin, nativeDbHash, nativeDbVerified, exportJson, onSelectItem, onOpenShare, onOpenPin,
@@ -159,6 +162,16 @@ export default function ViewRouter(props: ViewRouterProps) {
             wasiyyah={wasiyyah}
             onSaveWasiyyah={setWasiyyah}
             onNotify={notify}
+          />
+        )}
+
+        {activeView === 'lists' && (
+          <ListsView
+            items={items}
+            api={duaLists}
+            reading={reading}
+            onCount={(id, d) => setCounts((p) => ({ ...p, [id]: (p[id] || 0) + d }))}
+            notify={notify}
           />
         )}
 
