@@ -7,7 +7,11 @@ import {
   AsrMadhab,
   CalculationMethod,
   CITY_PRESETS,
-  computeOfflinePrayerTimes,
+  computePrayerTimesForPrefs,
+  PrayerPrefsInput,
+  WaqtKey,
+  WAQT_BN,
+  IFB_DIVISION_OFFSET_MIN,
 } from '../lib/prayerTimes';
 
 interface SalahQiblaViewProps {
@@ -72,14 +76,7 @@ export default function SalahQiblaView({
     isha: 'pending',
   };
 
-  const [prefs, setPrefs] = useState<{
-    name: string;
-    lat: number;
-    lng: number;
-    tz: number;
-    method: CalculationMethod;
-    madhab: AsrMadhab;
-  }>(() => {
+  const [prefs, setPrefs] = useState<PrayerPrefsInput & { name: string }>(() => {
     try {
       const saved = localStorage.getItem('taskeen_prayer_prefs_v1');
       if (saved) return JSON.parse(saved);
@@ -102,15 +99,7 @@ export default function SalahQiblaView({
   };
 
   const prayerTimes = useMemo(
-    () =>
-      computeOfflinePrayerTimes(
-        new Date(),
-        prefs.lat,
-        prefs.lng,
-        prefs.tz,
-        prefs.method,
-        prefs.madhab
-      ),
+    () => computePrayerTimesForPrefs(new Date(), prefs),
     [prefs]
   );
 
@@ -473,6 +462,42 @@ export default function SalahQiblaView({
               <option value="Shafi">আসর: শাফেয়ী / জমহুর</option>
             </select>
           </div>
+
+          {prefs.tz === 6 && prefs.name in IFB_DIVISION_OFFSET_MIN && (
+            <label className="flex items-center gap-2 mb-3 text-xs">
+              <input
+                type="checkbox"
+                checked={prefs.useIfb !== false}
+                onChange={(e) => updatePrefs({ ...prefs, useIfb: e.target.checked })}
+              />
+              <span>
+                ইসলামিক ফাউন্ডেশনের পদ্ধতি (ঢাকার সময় ± বিভাগীয় মিনিট: {(IFB_DIVISION_OFFSET_MIN[prefs.name] > 0 ? '+' : '') + IFB_DIVISION_OFFSET_MIN[prefs.name]})
+              </span>
+            </label>
+          )}
+
+          <details className="mb-4 text-xs">
+            <summary className="cursor-pointer opacity-80">ওয়াক্তভিত্তিক মিনিট সামঞ্জস্য (সতর্কতা বা স্থানীয় মসজিদের সাথে মেলাতে)</summary>
+            <div className="grid grid-cols-5 gap-2 mt-2">
+              {(['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'] as WaqtKey[]).map((k) => (
+                <label key={k} className="space-y-1 text-center">
+                  <span className="block opacity-75">{WAQT_BN[k]}</span>
+                  <input
+                    type="number"
+                    min={-30}
+                    max={30}
+                    value={prefs.offsets?.[k] ?? 0}
+                    onChange={(e) => {
+                      const v = Math.max(-30, Math.min(30, Math.round(Number(e.target.value) || 0)));
+                      updatePrefs({ ...prefs, offsets: { ...(prefs.offsets || {}), [k]: v } });
+                    }}
+                    className="w-full px-1.5 py-1 rounded-lg border border-[#D2DDD8] bg-transparent text-center"
+                  />
+                </label>
+              ))}
+            </div>
+            <p className="mt-1 opacity-60">মিনিট (+ দেরিতে, − আগে)। সেহরি/ইফতারও ফজর/মাগরিবের সাথে সরবে।</p>
+          </details>
 
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
             {PRAYER_LABELS.map((p) => {

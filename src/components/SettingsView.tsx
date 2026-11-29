@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Bell, Clock, Eye, LayoutGrid, Lock, Palette, RotateCcw, Settings, Shield, Sparkles, Type } from 'lucide-react';
-import { AsrMadhab, CalculationMethod, CITY_PRESETS, computeOfflinePrayerTimes } from '../lib/prayerTimes';
+import { AsrMadhab, CalculationMethod, CITY_PRESETS, computePrayerTimesForPrefs, PrayerPrefsInput } from '../lib/prayerTimes';
 import { ReminderSettings } from '../types';
 
 export type AppTheme = 'andalusia' | 'sandstone' | 'midnight' | 'subhe-sadiq';
@@ -45,14 +45,7 @@ export const DEFAULT_UI_PREFS: UiPrefs = {
   dashboardWidgets: DEFAULT_DASHBOARD_WIDGETS,
 };
 
-interface PrayerPrefs {
-  name: string;
-  lat: number;
-  lng: number;
-  tz: number;
-  method: CalculationMethod;
-  madhab: AsrMadhab;
-}
+type PrayerPrefs = PrayerPrefsInput & { name: string };
 
 interface SettingsViewProps {
   theme: AppTheme;
@@ -127,14 +120,7 @@ export default function SettingsView({
 
   const previewTimes = useMemo(
     () =>
-      computeOfflinePrayerTimes(
-        new Date(),
-        prayerPrefs.lat,
-        prayerPrefs.lng,
-        prayerPrefs.tz,
-        prayerPrefs.method,
-        prayerPrefs.madhab
-      ),
+      computePrayerTimesForPrefs(new Date(), prayerPrefs),
     [prayerPrefs]
   );
 

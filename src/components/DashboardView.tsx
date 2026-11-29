@@ -3,7 +3,7 @@ import { Calendar, Compass, Flame, Sparkles, Timer } from 'lucide-react';
 import { TaskeenItem } from '../types';
 import { TodoItem } from './TodoQiblaReportsView';
 import { SadaqahEntry } from './ToolsView';
-import { AsrMadhab, CalculationMethod, computeOfflinePrayerTimes, OfflinePrayerTimes } from '../lib/prayerTimes';
+import { AsrMadhab, CalculationMethod, computePrayerTimesForPrefs, OfflinePrayerTimes, PrayerPrefsInput } from '../lib/prayerTimes';
 import { getLocalDateKey } from '../lib/date';
 import { DashboardWidgetsPrefs, DEFAULT_DASHBOARD_WIDGETS } from './SettingsView';
 
@@ -154,13 +154,13 @@ export default function DashboardView({
   const prayerPrefs = useMemo(() => {
     try {
       const saved = localStorage.getItem('taskeen_prayer_prefs_v1');
-      if (saved) return JSON.parse(saved) as { name: string; lat: number; lng: number; tz: number; method: CalculationMethod; madhab: AsrMadhab };
+      if (saved) return JSON.parse(saved) as PrayerPrefsInput;
     } catch {}
-    return { name: 'ঢাকা', lat: 23.8103, lng: 90.4125, tz: 6, method: 'Karachi' as CalculationMethod, madhab: 'Hanafi' as AsrMadhab };
+    return { name: 'ঢাকা', lat: 23.8103, lng: 90.4125, tz: 6, method: 'Karachi' as CalculationMethod, madhab: 'Hanafi' as AsrMadhab } as PrayerPrefsInput;
   }, []);
 
   const prayerTimes = useMemo(
-    () => computeOfflinePrayerTimes(new Date(), prayerPrefs.lat, prayerPrefs.lng, prayerPrefs.tz, prayerPrefs.method, prayerPrefs.madhab),
+    () => computePrayerTimesForPrefs(new Date(), prayerPrefs),
     [prayerPrefs]
   );
 

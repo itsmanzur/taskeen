@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import { ReminderSettings } from '../types';
-import { computeOfflinePrayerTimes } from '../lib/prayerTimes';
+import { computePrayerTimesForPrefs, PrayerPrefsInput } from '../lib/prayerTimes';
 import { getLocalDateKey } from '../lib/date';
 import { Notify } from '../lib/constants';
 
@@ -31,12 +31,12 @@ export function useReminderAlerts(reminders: ReminderSettings, notify: Notify) {
         const nowMins = now.getHours() * 60 + now.getMinutes();
         const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
         const dateKey = getLocalDateKey(now);
-        let prefs = { lat: 23.8103, lng: 90.4125, tz: 6, method: 'Karachi' as const, madhab: 'Hanafi' as const };
+        let prefs: PrayerPrefsInput = { name: 'ঢাকা', lat: 23.8103, lng: 90.4125, tz: 6, method: 'Karachi', madhab: 'Hanafi' };
         try {
           const saved = localStorage.getItem('taskeen_prayer_prefs_v1');
           if (saved) prefs = { ...prefs, ...JSON.parse(saved) };
         } catch {}
-        const times = computeOfflinePrayerTimes(now, prefs.lat, prefs.lng, prefs.tz, prefs.method, prefs.madhab);
+        const times = computePrayerTimesForPrefs(now, prefs);
         const waqts: [string, string][] = [
           [times.Fajr, 'ফজর'],
           [times.Dhuhr, 'যোহর'],
