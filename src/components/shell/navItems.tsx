@@ -1,4 +1,4 @@
-import { ListChecks, BarChart3, BookMarked, BookOpen, Compass, Home, Info, NotebookPen, Settings, Sparkles, Timer } from 'lucide-react';
+import { MoonStar, ListChecks, BarChart3, BookMarked, BookOpen, Compass, Home, Info, NotebookPen, Settings, Sparkles, Timer } from 'lucide-react';
 import { NavItem } from './AppSidebar';
 
 export const NAV_ITEMS: NavItem[] = [
@@ -7,6 +7,7 @@ export const NAV_ITEMS: NavItem[] = [
   { id: 'quran', label: 'কুরআন ও খতম', icon: <BookMarked className="w-4 h-4" /> },
   { id: 'salah', label: 'নামাজ ও কিবলা', icon: <Compass className="w-4 h-4" /> },
   { id: 'amal', label: 'আমল ও মুহাসাবাহ', icon: <Sparkles className="w-4 h-4" /> },
+  { id: 'ramadan', label: 'রমজান মোড', icon: <MoonStar className="w-4 h-4" /> },
   { id: 'lists', label: 'আমার তালিকা ও গাইডেড পাঠ', icon: <ListChecks className="w-4 h-4" /> },
   { id: 'life', label: 'ফোকাস, যাকাত ও ওসিয়ত', icon: <Timer className="w-4 h-4" /> },
   { id: 'notes', label: 'নোটবুক', icon: <NotebookPen className="w-4 h-4" /> },

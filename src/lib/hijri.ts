@@ -91,3 +91,13 @@ export function nextIslamicEvent(daysAhead = 400, from: Date = new Date()): Isla
   }
   return null;
 }
+
+/** Whole days from `from` until the next given Hijri month/day (0 = today), or null if not within `maxDays`. */
+export function daysUntilHijri(month: number, day: number, from: Date = new Date(), maxDays = 400): number | null {
+  for (let i = 0; i <= maxDays; i++) {
+    const h = getHijriDate(new Date(from.getFullYear(), from.getMonth(), from.getDate() + i, 12));
+    if (!h) return null;
+    if (h.month === month && h.day === day) return i;
+  }
+  return null;
+}

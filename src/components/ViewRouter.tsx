@@ -1,6 +1,8 @@
 import { PeerReviews } from '../hooks/usePeerReviews';
 import { DuaListsApi } from '../hooks/useDuaLists';
 import ListsView from './ListsView';
+import RamadanView from './RamadanView';
+import { RamadanStateApi } from '../hooks/useRamadanState';
 import { Dispatch, SetStateAction } from 'react';
 import { ReminderSettings, TaskeenItem } from '../types';
 import DashboardView from './DashboardView';
@@ -44,6 +46,7 @@ export interface ViewRouterProps {
   review: ReviewLedger;
   peer: PeerReviews;
   duaLists: DuaListsApi;
+  ramadan: RamadanStateApi;
   corrections: CorrectionsApi;
   exportReview: () => void;
   tadabburNotes: Record<string, string>;
@@ -76,7 +79,7 @@ export interface ViewRouterProps {
 export default function ViewRouter(props: ViewRouterProps) {
   const {
     activeView, setActiveView, darkMode, theme, changeTheme, uiPrefs, updateUiPrefs, notify, items,
-    library, reading, amal, notesApi, favorites, setFavorites, review, peer, duaLists, corrections, exportReview,
+    library, reading, amal, notesApi, favorites, setFavorites, review, peer, duaLists, ramadan, corrections, exportReview,
     tadabburNotes, setTadabburNotes, setCounts, dailyDone, setDailyDone, reminders, setReminders,
     target, setTarget, currentCount, totalCount, incrementTasbih, audio, privacyBlur, setPrivacyBlur,
     hasPin, nativeDbHash, nativeDbVerified, exportJson, onSelectItem, onOpenShare, onOpenPin,
@@ -162,6 +165,19 @@ export default function ViewRouter(props: ViewRouterProps) {
             wasiyyah={wasiyyah}
             onSaveWasiyyah={setWasiyyah}
             onNotify={notify}
+          />
+        )}
+
+        {activeView === 'ramadan' && (
+          <RamadanView
+            items={items}
+            fastingDays={fastingDays}
+            setFastingDays={setFastingDays}
+            quranState={quranState}
+            ramadan={ramadan}
+            onNavigate={(v) => setActiveView(v)}
+            onOpenItem={(it) => { onSelectItem(it); setActiveView('library'); }}
+            notify={notify}
           />
         )}
 
