@@ -339,6 +339,64 @@ fn auto_backup_run(folder: String, keep: usize, state: State<DbState>) -> Result
     Ok(path.display().to_string())
 }
 
+#[derive(Serialize)]
+struct CloudFolder {
+    label: String,
+    path: String,
+}
+
+#[derive(Serialize)]
+struct BackupFileInfo {
+    name: String,
+    size: u64,
+}
+
+/// Cloud-sync folders (OneDrive/Dropbox/Google Drive/iCloud) found on this computer.
+#[tauri::command(async)]
+fn detect_cloud_folders() -> Vec<CloudFolder> {
+    let home = std::env::var_os("USERPROFILE")
+        .or_else(|| std::env::var_os("HOME"))
+        .map(PathBuf::from);
+    let Some(home) = home else { return vec![] };
+    let od = std::env::var("OneDrive").ok();
+    autobackup::cloud_candidates(&home, od.as_deref())
+        .into_iter()
+        .map(|(label, p)| CloudFolder { label, path: p.display().to_string() })
+        .collect()
+}
+
+/// Creates `<base>/Taskeen-Backup` and returns its path.
+#[tauri::command(async)]
+fn make_backup_subfolder(base: String) -> Result<String, String> {
+    autobackup::make_subfolder(std::path::Path::new(&base)).map(|p| p.display().to_string())
+}
+
+#[tauri::command(async)]
+fn auto_backup_list(folder: String) -> Result<Vec<BackupFileInfo>, String> {
+    Ok(autobackup::list_backups(std::path::Path::new(&folder))?
+        .into_iter()
+        .map(|(name, size)| BackupFileInfo { name, size })
+        .collect())
+}
+
+/// Restores one auto-backup. Uses `passphrase` if given, otherwise the keychain one.
+#[tauri::command(async)]
+fn auto_backup_restore(
+    folder: String,
+    name: String,
+    passphrase: Option<String>,
+    state: State<DbState>,
+) -> Result<usize, String> {
+    let pass = match passphrase.filter(|p| !p.trim().is_empty()) {
+        Some(p) => p,
+        None => keystore::get_backup_passphrase()?
+            .ok_or_else(|| "পাসওয়ার্ড দিন (এই পিসিতে সংরক্ষিত পাসওয়ার্ড নেই)".to_string())?,
+    };
+    let content = autobackup::read_backup(std::path::Path::new(&folder), &name)?;
+    let conn = state.user_conn.lock().map_err(|e| e.to_string())?;
+    import_encrypted_backup(&conn, &content, &pass)
+}
+
 /// Add-entry wizard: fetches the Arabic text (and any grades) for a cited reference from the public dataset.
 /// `kind` is "hadith" or "quran"; for Quran `book` is ignored and `number`/`ayah` are surah/ayah.
 #[tauri::command(async)]
@@ -580,6 +638,10 @@ fn main() {
             auto_backup_clear_passphrase,
             auto_backup_run,
             lookup_reference,
+            detect_cloud_folders,
+            make_backup_subfolder,
+            auto_backup_list,
+            auto_backup_restore,
             set_mini_mode
         ])
         .run(tauri::generate_context!())

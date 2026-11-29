@@ -77,6 +77,72 @@ pub fn write_rotating(dir: &Path, stamp: &str, content: &str, keep: usize) -> Re
     Ok(final_path)
 }
 
+
+/// Common cloud-sync folders that exist on this machine: (label, path).
+pub fn cloud_candidates(home: &Path, onedrive_env: Option<&str>) -> Vec<(String, PathBuf)> {
+    let mut out: Vec<(String, PathBuf)> = Vec::new();
+    let mut push = |label: &str, p: PathBuf| {
+        if p.is_dir() && !out.iter().any(|(_, q)| *q == p) {
+            out.push((label.to_string(), p));
+        }
+    };
+    if let Some(od) = onedrive_env.filter(|s| !s.is_empty()) {
+        push("OneDrive", PathBuf::from(od));
+    }
+    push("OneDrive", home.join("OneDrive"));
+    push("Dropbox", home.join("Dropbox"));
+    push("Google Drive", home.join("Google Drive"));
+    push("Google Drive", home.join("Google Drive").join("My Drive"));
+    push("Google Drive", home.join("My Drive"));
+    push("iCloud Drive", home.join("Library").join("Mobile Documents").join("com~apple~CloudDocs"));
+    push("iCloud Drive", home.join("iCloudDrive"));
+    out
+}
+
+/// Creates (if needed) and returns `<base>/Taskeen-Backup`.
+pub fn make_subfolder(base: &Path) -> Result<PathBuf, String> {
+    if !base.is_absolute() || !base.is_dir() {
+        return Err("ফোল্ডার পাওয়া যায়নি".into());
+    }
+    let sub = base.join("Taskeen-Backup");
+    fs::create_dir_all(&sub).map_err(|e| format!("ফোল্ডার বানানো যায়নি: {}", e))?;
+    Ok(sub)
+}
+
+/// Auto-backup files in `dir`, newest first: (file name, size in bytes).
+pub fn list_backups(dir: &Path) -> Result<Vec<(String, u64)>, String> {
+    if !dir.is_absolute() || !dir.is_dir() {
+        return Err("ব্যাকআপ ফোল্ডার পাওয়া যায়নি".into());
+    }
+    let mut v: Vec<(String, u64)> = fs::read_dir(dir)
+        .map_err(|e| e.to_string())?
+        .filter_map(|e| e.ok())
+        .filter_map(|e| {
+            let name = e.file_name().into_string().ok()?;
+            let meta = e.metadata().ok()?;
+            (meta.is_file() && is_backup_name(&name)).then_some((name, meta.len()))
+        })
+        .collect();
+    v.sort_by(|a, b| b.0.cmp(&a.0));
+    Ok(v)
+}
+
+/// Reads one auto-backup by bare file name (no path separators allowed).
+pub fn read_backup(dir: &Path, name: &str) -> Result<String, String> {
+    if name.contains('/') || name.contains('\\') || name.contains("..") || !is_backup_name(name) {
+        return Err("অবৈধ ব্যাকআপ ফাইলের নাম".into());
+    }
+    if !dir.is_absolute() || !dir.is_dir() {
+        return Err("ব্যাকআপ ফোল্ডার পাওয়া যায়নি".into());
+    }
+    let path = dir.join(name);
+    let len = fs::metadata(&path).map_err(|e| e.to_string())?.len();
+    if len > 200 * 1024 * 1024 {
+        return Err("ফাইল অনেক বড়".into());
+    }
+    fs::read_to_string(&path).map_err(|e| e.to_string())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -129,5 +195,25 @@ mod tests {
         let p = write_rotating(&d, "20260101-000000", "x", 0).unwrap();
         assert!(p.exists());
         let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn cloud_list_read_and_subfolder() {
+        let home = tmpdir("home");
+        fs::create_dir_all(home.join("Dropbox")).unwrap();
+        fs::create_dir_all(home.join("OneDrive")).unwrap();
+        let c = cloud_candidates(&home, Some(home.join("OneDrive").to_str().unwrap()));
+        let labels: Vec<&str> = c.iter().map(|x| x.0.as_str()).collect();
+        assert_eq!(labels, vec!["OneDrive", "Dropbox"]); // no duplicate OneDrive
+        let sub = make_subfolder(&home.join("Dropbox")).unwrap();
+        assert!(sub.ends_with("Taskeen-Backup"));
+        write_rotating(&sub, "20261101-000000", "AAA", 5).unwrap();
+        write_rotating(&sub, "20261102-000000", "BBB", 5).unwrap();
+        let l = list_backups(&sub).unwrap();
+        assert_eq!(l[0].0, "taskeen-auto-20261102-000000.taskeen-backup");
+        assert_eq!(read_backup(&sub, &l[1].0).unwrap(), "AAA");
+        assert!(read_backup(&sub, "../x.taskeen-backup").is_err());
+        assert!(read_backup(&sub, "notes.txt").is_err());
+        let _ = fs::remove_dir_all(&home);
     }
 }

@@ -39,8 +39,10 @@ export default function BackupModal({
               <button onClick={() => onClose()}>✕</button>
             </div>
 
+            <AutoBackupSection cfg={autoBackup.cfg} update={autoBackup.update} runNow={autoBackup.runNow} notify={notify} reloadAllUserData={reloadAllUserData} onClose={onClose} />
+
             <div className="p-3 rounded-xl bg-[#F4F7F5] space-y-2">
-              <p className="font-semibold">নতুন ব্যাকআপ তৈরি করুন (.taskeen-backup)</p>
+              <p className="font-semibold">একবারের ব্যাকআপ — ফাইল হিসেবে সংরক্ষণ</p>
               <input
                 type="password"
                 value={backupPass}
@@ -69,7 +71,6 @@ export default function BackupModal({
               </button>
             </div>
 
-            <AutoBackupSection cfg={autoBackup.cfg} update={autoBackup.update} runNow={autoBackup.runNow} notify={notify} />
 
             <div className="p-3 rounded-xl border border-[#DCE3E0] space-y-2">
               <p className="font-semibold">ব্যাকআপ থেকে রিস্টোর করুন</p>
@@ -110,8 +111,8 @@ export default function BackupModal({
               />
             </div>
 
-            <div className="p-3 rounded-xl border border-[#0E5A45]/30 bg-[#0E5A45]/5 space-y-2">
-              <p className="font-semibold text-[#0E5A45]">ক্লাউড সিঙ্ক (ঐচ্ছিক E2E এনক্রিপ্টেড)</p>
+            <details className="p-3 rounded-xl border border-[#DCE3E0] space-y-2">
+              <summary className="cursor-pointer font-semibold">উন্নত: নিজস্ব সার্ভারে সিঙ্ক (ডেভেলপারদের জন্য)</summary>
               <input
                 value={cloudSyncUrl}
                 onChange={(e) => {
@@ -201,7 +202,7 @@ export default function BackupModal({
                   ক্লাউড থেকে আনুন
                 </button>
               </div>
-            </div>
+            </details>
           </div>
         </div>
   );
