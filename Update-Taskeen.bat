@@ -1,5 +1,4 @@
 @echo off
-setlocal enabledelayedexpansion
 cd /d "%~dp0"
 title Taskeen - Update from GitHub
 
@@ -13,48 +12,21 @@ if not exist ".git" (
   goto :end
 )
 
-echo === Checking local changes ===
-set "DIRTY="
-for /f "delims=" %%i in ('git status --porcelain --untracked-files=no') do set "DIRTY=1"
-
-set "STASHED="
-if defined DIRTY (
-  echo Local changes found. Saving them temporarily...
-  git stash push -m "auto-stash before update"
-  if errorlevel 1 (
-    echo [ERROR] Could not stash your changes. Nothing was updated.
-    goto :end
-  )
-  set "STASHED=1"
-) else (
-  echo No local changes.
-)
-
+echo === Local changes (for your information) ===
+git status --short --untracked-files=no
 echo.
-echo === Pulling latest from GitHub ===
-git pull --rebase origin main
+echo === Pulling latest from GitHub (your local changes are kept safely) ===
+git pull --rebase --autostash origin main
 if errorlevel 1 (
   echo.
-  echo [ERROR] Pull failed. Your repo may be mid-rebase.
-  echo Run:  git rebase --abort
-  if defined STASHED echo Your saved changes are safe: run  git stash pop  after fixing.
+  echo [ERROR] Update stopped. Copy this whole window and send it to Claude.
+  echo If git says a rebase is in progress, run:  git rebase --abort
+  echo Your local changes are safe; check:  git stash list
   goto :end
 )
 
-if defined STASHED (
-  echo.
-  echo === Restoring your local changes ===
-  git stash pop
-  if errorlevel 1 (
-    echo.
-    echo [WARNING] Some of your changes conflict with the update.
-    echo Open the files marked with ^<^<^<^<^<^<^< and fix them. Your changes are still in "git stash list".
-    goto :end
-  )
-)
-
 echo.
-echo === Installing dependencies if package files changed ===
+echo === Installing dependencies ===
 call npm install --no-audit --no-fund
 
 echo.
@@ -65,4 +37,3 @@ echo Now run Start-Taskeen.bat
 :end
 echo.
 pause
-endlocal
