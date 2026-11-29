@@ -3,6 +3,7 @@ import { CorrectionsApi } from '../hooks/useCorrections';
 import { TaskeenItem } from '../types';
 import { Notify } from '../lib/constants';
 import ReferenceList from './ReferenceList';
+import { PeerReviews } from '../hooks/usePeerReviews';
 import { REVIEW_STATUS_LABEL, ReviewChecks, ReviewLedger, STORY_GRADE_LABEL, StoryGrade } from '../hooks/useReviewLedger';
 
 const CHECK_LABELS: [keyof ReviewChecks, string][] = [
@@ -16,12 +17,14 @@ const CHECK_LABELS: [keyof ReviewChecks, string][] = [
 export default function ReviewPanel({
   item,
   api,
+  peer,
   corrections,
   notify,
   onNextUnreviewed,
 }: {
   item: TaskeenItem;
   api: ReviewLedger;
+  peer: PeerReviews;
   corrections: CorrectionsApi;
   notify: Notify;
   onNextUnreviewed: () => void;
@@ -45,6 +48,7 @@ export default function ReviewPanel({
     notify('সংশোধন সংরক্ষিত — এখন নতুন তথ্যের ওপর যাচাই অনুমোদন দিন');
   };
 
+  const analysis = peer.analysisOf(item);
   const status = api.statusOf(item.id);
   const history = api.historyOf(item.id);
   const allChecked = Object.values(checks).every(Boolean);
@@ -102,6 +106,45 @@ export default function ReviewPanel({
           <p className="opacity-60">সংশোধনের পর এই এন্ট্রির আগের অনুমোদন "পরিবর্তিত" হয়ে যাবে — নতুন তথ্য দেখে আবার অনুমোদন দিন।</p>
         </div>
       </details>
+
+      {analysis.opinions.length > 0 && (
+        <div className={`pt-2 border-t border-[#DCE3E0] space-y-1.5 text-xs ${analysis.conflict ? 'rounded-lg p-2 bg-[#FBEFEF]' : ''}`}>
+          <p className="font-semibold">অন্য আলেমদের মত{analysis.conflict ? ' — ⚔ মতভেদ আছে' : ''}</p>
+          {analysis.reasons.length > 0 && <p className="text-[#8B2D2D]">{analysis.reasons.join(' · ')}</p>}
+          {analysis.opinions.map((o) => (
+            <div key={o.reviewer} className="p-2 rounded-lg bg-black/5 space-y-1">
+              <div className="flex justify-between gap-2">
+                <span className="font-semibold">{o.reviewer}</span>
+                {o.record && <span className="font-mono-code opacity-70">{new Date(o.record.at).toLocaleDateString('bn-BD')}</span>}
+              </div>
+              {o.record && (
+                <p>
+                  {o.record.status === 'approved' ? '✓ অনুমোদিত' : '⚠ সংশোধন দরকার'}
+                  {o.record.story_grade !== 'unknown' && ` · ঘটনা: ${STORY_GRADE_LABEL[o.record.story_grade]}`}
+                  {!o.current && <span className="ml-1 opacity-70">(ভিন্ন সংস্করণের ওপর — গণনায় ধরা হয়নি)</span>}
+                </p>
+              )}
+              {o.record?.note && <p className="opacity-80">{o.record.note}</p>}
+              {o.correction && (o.correction.primary_source || o.correction.hadith_grade) && (
+                <div className="space-y-1">
+                  <p>প্রস্তাবিত: {o.correction.primary_source ?? item.primary_source} · {o.correction.hadith_grade ?? item.hadith_grade}</p>
+                  {(o.correction.primary_source !== undefined && o.correction.primary_source !== item.primary_source || o.correction.hadith_grade !== undefined && o.correction.hadith_grade !== item.hadith_grade) && (
+                    <button
+                      onClick={() => {
+                        corrections.save(item.id, { primary_source: o.correction!.primary_source ?? item.primary_source, hadith_grade: o.correction!.hadith_grade ?? item.hadith_grade }, api.reviewerName);
+                        notify(`${o.reviewer}-এর প্রস্তাব গ্রহণ করা হয়েছে — এখন নতুন তথ্যের ওপর নিজে যাচাই করুন`);
+                      }}
+                      className="px-2.5 py-1 rounded-lg border border-[#0E5A45] text-[#0A4736] font-semibold"
+                    >
+                      প্রস্তাব গ্রহণ করুন
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
 
       <div className="flex items-center justify-between pt-2 border-t border-[#DCE3E0]">
         <span className="font-semibold">বর্তমান অবস্থা</span>

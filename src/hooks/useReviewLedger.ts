@@ -115,7 +115,7 @@ export function useReviewLedger(items: TaskeenItem[]) {
     return h ? h.story_grade : 'unknown';
   };
 
-  return { ledger, reviewerName, setReviewerName, statusOf, historyOf, addReview, counts, latestStoryGrade };
+  return { ledger, hashes, reviewerName, setReviewerName, statusOf, historyOf, addReview, counts, latestStoryGrade };
 }
 
 export type ReviewLedger = ReturnType<typeof useReviewLedger>;

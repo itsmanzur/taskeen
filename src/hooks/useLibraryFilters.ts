@@ -7,7 +7,7 @@ import { RefStatus } from '../types';
 import { loadReferences } from '../lib/references';
 
 /** Category/emotion/grade/book filters, FTS search and the currently selected item. */
-export function useLibraryFilters(items: TaskeenItem[], favorites: string[], statusOf: (id: string) => ReviewStatusKey) {
+export function useLibraryFilters(items: TaskeenItem[], favorites: string[], statusOf: (id: string) => ReviewStatusKey, conflictOf: (id: string) => boolean = () => false) {
 
   const [category, setCategory] = useState<string>('all');
   const [emotion, setEmotion] = useState<string>('all');
@@ -19,7 +19,7 @@ export function useLibraryFilters(items: TaskeenItem[], favorites: string[], sta
       .then((all) => setRefOverall(Object.fromEntries(Object.entries(all).map(([k, v]) => [k, v.overall]))))
       .catch(() => {});
   }, []);
-  const [reviewFilter, setReviewFilter] = useState<'all' | ReviewStatusKey>('all');
+  const [reviewFilter, setReviewFilter] = useState<'all' | 'conflict' | ReviewStatusKey>('all');
   const [bookFilter, setBookFilter] = useState<string>('all');
   const [search, setSearch] = useState<string>('');
   const [ftsIds, setFtsIds] = useState<Set<string> | null>(null);
@@ -55,7 +55,8 @@ export function useLibraryFilters(items: TaskeenItem[], favorites: string[], sta
       if (category !== 'all' && category !== 'favorites' && item.category !== category) return false;
       if (emotion !== 'all' && item.emotion_tag !== emotion) return false;
       if (gradeFilter !== 'all' && !item.hadith_grade.toLowerCase().includes(gradeFilter.toLowerCase())) return false;
-      if (reviewFilter !== 'all' && statusOf(item.id) !== reviewFilter) return false;
+      if (reviewFilter === 'conflict') { if (!conflictOf(item.id)) return false; }
+      else if (reviewFilter !== 'all' && statusOf(item.id) !== reviewFilter) return false;
       if (refFilter !== 'all' && (refOverall[item.id] || 'unchecked') !== refFilter) return false;
       if (bookFilter !== 'all' && !item.primary_source.includes(bookFilter)) return false;
       if (search.trim()) {
@@ -66,7 +67,7 @@ export function useLibraryFilters(items: TaskeenItem[], favorites: string[], sta
       }
       return true;
     });
-  }, [items, category, emotion, gradeFilter, bookFilter, search, ftsIds, favorites, reviewFilter, statusOf, refFilter, refOverall]);
+  }, [items, category, emotion, gradeFilter, bookFilter, search, ftsIds, favorites, reviewFilter, statusOf, conflictOf, refFilter, refOverall]);
 
   const selectedItem = useMemo(() => {
     return filteredItems.find((i) => i.id === selectedId) || filteredItems[0] || items[0];

@@ -12,6 +12,7 @@ import StatsModal from './components/modals/StatsModal';
 import ReminderModal from './components/modals/ReminderModal';
 import BackupModal from './components/modals/BackupModal';
 import { useAutoBackup } from './hooks/useAutoBackup';
+import { usePeerReviews } from './hooks/usePeerReviews';
 import AddEntryModal from './components/modals/AddEntryModal';
 import AboutModal from './components/modals/AboutModal';
 import { OnboardingWizard, PinLockScreen, PinSettingsModal } from './components/OnboardingAndPin';
@@ -102,7 +103,8 @@ export default function App() {
   const displayItems = corrections.displayItems;
   const review = useReviewLedger(displayItems);
   const reading = useReadingPrefs();
-  const library = useLibraryFilters(displayItems, favorites, review.statusOf);
+  const peer = usePeerReviews(displayItems, review);
+  const library = useLibraryFilters(displayItems, favorites, review.statusOf, peer.conflictOf);
   const { search, setSearch, setSelectedId, selectedItem } = library;
   const amal = useAmalifyState();
   const notesApi = useNotes();
@@ -303,7 +305,7 @@ export default function App() {
 
         <div className="flex-1 overflow-y-auto ts-scroll-area flex flex-col">
         <ViewRouter
-          {...{ activeView, setActiveView, darkMode, theme, changeTheme, uiPrefs, updateUiPrefs, notify, items: displayItems, library, reading, amal, notesApi, favorites, setFavorites, review, corrections, exportReview, tadabburNotes, setTadabburNotes, setCounts, dailyDone, setDailyDone, reminders, setReminders, target, setTarget, currentCount, totalCount, incrementTasbih, audio, privacyBlur, setPrivacyBlur, nativeDbHash, nativeDbVerified, exportJson }}
+          {...{ activeView, setActiveView, darkMode, theme, changeTheme, uiPrefs, updateUiPrefs, notify, items: displayItems, library, reading, amal, notesApi, favorites, setFavorites, review, peer, corrections, exportReview, tadabburNotes, setTadabburNotes, setCounts, dailyDone, setDailyDone, reminders, setReminders, target, setTarget, currentCount, totalCount, incrementTasbih, audio, privacyBlur, setPrivacyBlur, nativeDbHash, nativeDbVerified, exportJson }}
           hasPin={Boolean(appPin)}
           onSelectItem={(it) => {
             audio.stop();

@@ -1,3 +1,4 @@
+import { PeerReviews } from '../hooks/usePeerReviews';
 import { Dispatch, SetStateAction } from 'react';
 import { ReminderSettings, TaskeenItem } from '../types';
 import DashboardView from './DashboardView';
@@ -39,6 +40,7 @@ export interface ViewRouterProps {
   favorites: string[];
   setFavorites: SetState<string[]>;
   review: ReviewLedger;
+  peer: PeerReviews;
   corrections: CorrectionsApi;
   exportReview: () => void;
   tadabburNotes: Record<string, string>;
@@ -71,7 +73,7 @@ export interface ViewRouterProps {
 export default function ViewRouter(props: ViewRouterProps) {
   const {
     activeView, setActiveView, darkMode, theme, changeTheme, uiPrefs, updateUiPrefs, notify, items,
-    library, reading, amal, notesApi, favorites, setFavorites, review, corrections, exportReview,
+    library, reading, amal, notesApi, favorites, setFavorites, review, peer, corrections, exportReview,
     tadabburNotes, setTadabburNotes, setCounts, dailyDone, setDailyDone, reminders, setReminders,
     target, setTarget, currentCount, totalCount, incrementTasbih, audio, privacyBlur, setPrivacyBlur,
     hasPin, nativeDbHash, nativeDbVerified, exportJson, onSelectItem, onOpenShare, onOpenPin,
@@ -236,6 +238,7 @@ export default function ViewRouter(props: ViewRouterProps) {
             favorites={favorites}
             setFavorites={setFavorites}
             review={review}
+            peer={peer}
             corrections={corrections}
             onExportReview={exportReview}
             tadabburNotes={tadabburNotes}

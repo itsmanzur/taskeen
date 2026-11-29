@@ -7,6 +7,7 @@ import { LibraryFilters } from '../hooks/useLibraryFilters';
 import { ReadingPrefs } from '../hooks/useReadingPrefs';
 import { REVIEW_STATUS_LABEL, ReviewLedger, ReviewStatusKey, STORY_GRADE_LABEL } from '../hooks/useReviewLedger';
 import ReviewPanel from './ReviewPanel';
+import { PeerReviews } from '../hooks/usePeerReviews';
 import { CorrectionsApi } from '../hooks/useCorrections';
 
 type SetState<T> = React.Dispatch<React.SetStateAction<T>>;
@@ -20,6 +21,7 @@ interface LibraryViewProps {
   favorites: string[];
   setFavorites: SetState<string[]>;
   review: ReviewLedger;
+  peer: PeerReviews;
   corrections: CorrectionsApi;
   onExportReview: () => void;
   tadabburNotes: Record<string, string>;
@@ -46,7 +48,7 @@ function copyItem(item: TaskeenItem, notify: Notify) {
 export default function LibraryView(props: LibraryViewProps) {
   const {
     darkMode, items, lib, reading, onSelectItem, favorites, setFavorites,
-    review, corrections, onExportReview, tadabburNotes, setTadabburNotes, setCounts,
+    review, peer, corrections, onExportReview, tadabburNotes, setTadabburNotes, setCounts,
     target, setTarget, currentCount, totalCount, onIncrementTasbih: incrementTasbih,
     dailyDone, setDailyDone, audio, onOpenShare, notify,
   } = props;
@@ -116,7 +118,7 @@ export default function LibraryView(props: LibraryViewProps) {
               </button>
               <select
                 value={reviewFilter}
-                onChange={(e) => setReviewFilter(e.target.value as 'all' | ReviewStatusKey)}
+                onChange={(e) => setReviewFilter(e.target.value as 'all' | 'conflict' | ReviewStatusKey)}
                 className="w-full px-2 py-1.5 text-xs rounded-lg border border-[#D2DDD8] bg-transparent"
               >
                 <option value="all">সব যাচাই-অবস্থা</option>
@@ -124,7 +126,9 @@ export default function LibraryView(props: LibraryViewProps) {
                 <option value="verified">যাচাইকৃত ({review.counts.verified})</option>
                 <option value="needs_fix">সংশোধন দরকার ({review.counts.needs_fix})</option>
                 <option value="outdated">পরিবর্তিত ({review.counts.outdated})</option>
+                {peer.peers.length > 0 && <option value="conflict">⚔ আলেমদের মতভেদ আছে ({peer.conflictIds.size})</option>}
               </select>
+              <PeerImport peer={peer} notify={notify} />
               <select
                 value={refFilter}
                 onChange={(e) => setRefFilter(e.target.value as 'all' | RefStatus)}
@@ -173,7 +177,7 @@ export default function LibraryView(props: LibraryViewProps) {
                   onClick={() => onSelectItem(it)}
                   className={`w-full text-left px-3 py-2 rounded-lg text-xs border ${selectedItem?.id === it.id ? 'bg-[#E6F2EE] text-[#0A4736] border-[#0E5A45] font-semibold' : 'border-transparent hover:bg-[#EEF3F0]/50'}`}
                 >
-                  <div className="truncate">{it.title_bn}</div>
+                  <div className="truncate">{it.title_bn}{peer.conflictOf(it.id) && <span className="ml-1.5 px-1.5 py-0.5 rounded-full bg-[#F8E3E3] text-[#8B2D2D] text-[10px] font-normal">মতভেদ</span>}</div>
                   <div className="text-[11px] opacity-75 font-mono-code mt-0.5">{it.primary_source}</div>
                 </button>
               ))}
@@ -386,7 +390,7 @@ export default function LibraryView(props: LibraryViewProps) {
                 )}
 
                 {activeTab === 'tahqeeq' && (
-                  <ReviewPanel item={selectedItem} api={review} corrections={corrections} notify={notify} onNextUnreviewed={nextUnreviewed} />
+                  <ReviewPanel item={selectedItem} api={review} peer={peer} corrections={corrections} notify={notify} onNextUnreviewed={nextUnreviewed} />
                 )}
 
                 {/* Tadabbur Note */}
@@ -447,5 +451,37 @@ export default function LibraryView(props: LibraryViewProps) {
             </div>
           </aside>
         </div>
+  );
+}
+
+function PeerImport({ peer, notify }: { peer: PeerReviews; notify: Notify }) {
+  return (
+    <details className="text-[11px]">
+      <summary className="cursor-pointer font-semibold text-[#0A4736]">
+        অন্য আলেমের রিভিউ ইমপোর্ট{peer.peers.length ? ` (${peer.peers.length.toLocaleString('bn-BD')} জন)` : ''}
+      </summary>
+      <div className="mt-1.5 space-y-1.5">
+        <p className="opacity-70">সহকর্মী আলেমের "রিভিউ ও সংশোধনী এক্সপোর্ট" ফাইলটি (.json) দিন। তাঁর মত আপনার লেজারে মেশে না, আলাদা থাকে; শুধু তুলনা দেখায়।</p>
+        <input
+          type="file"
+          accept=".json,application/json"
+          onChange={async (e) => {
+            const f = e.target.files?.[0];
+            e.target.value = '';
+            if (!f) return;
+            if (f.size > 8 * 1024 * 1024) { notify('ফাইল অনেক বড়'); return; }
+            const r = peer.importText(await f.text());
+            notify(r.message, 5000);
+          }}
+          className="w-full text-[11px]"
+        />
+        {peer.peers.map((p) => (
+          <div key={p.reviewer} className="flex items-center justify-between gap-2 p-1.5 rounded bg-black/5">
+            <span className="truncate">{p.reviewer} · {new Date(p.exported_at).toLocaleDateString('bn-BD')}</span>
+            <button className="underline text-[#8B2D2D]" onClick={() => peer.remove(p.reviewer)}>সরান</button>
+          </div>
+        ))}
+      </div>
+    </details>
   );
 }
