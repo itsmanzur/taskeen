@@ -26,6 +26,7 @@ import { playSoftChime } from './lib/chime';
 import { DAILY_AMAL_LIST, DEFAULT_ITEMS, ThemeId, ViewId } from './lib/constants';
 import { useAudioPlayer } from './hooks/useAudioPlayer';
 import { useReminderAlerts } from './hooks/useReminderAlerts';
+import { useHijriReminders } from './hooks/useHijriReminders';
 import { useUiPrefs } from './hooks/useUiPrefs';
 import { useUserDataSync } from './hooks/useUserDataSync';
 import { useCorrections } from './hooks/useCorrections';
@@ -156,6 +157,7 @@ export default function App() {
     tadabburNotes, setTadabburNotes, reminders, setReminders, selectedItem, ...amal,
   });
   useReminderAlerts(reminders, notify);
+  const hijriRem = useHijriReminders(notify);
   const autoBackup = useAutoBackup(notify, isLocked);
   const audio = useAudioPlayer(selectedItem, notify);
 
@@ -339,7 +341,7 @@ export default function App() {
       )}
 
       {showRemModal && (
-        <ReminderModal reminders={reminders} setReminders={setReminders} onClose={() => setShowRemModal(false)} notify={notify} />
+        <ReminderModal hijri={hijriRem} reminders={reminders} setReminders={setReminders} onClose={() => setShowRemModal(false)} notify={notify} />
       )}
 
       {showBackupModal && (

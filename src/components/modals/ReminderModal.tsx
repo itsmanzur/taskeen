@@ -1,13 +1,16 @@
 import { invoke } from '@tauri-apps/api/core';
 import { ReminderSettings } from '../../types';
 import { Notify } from '../../lib/constants';
+import { HijriRemindersApi } from '../../hooks/useHijriReminders';
 
 export default function ReminderModal({
+  hijri,
   reminders,
   setReminders,
   onClose,
   notify,
 }: {
+  hijri: HijriRemindersApi;
   reminders: ReminderSettings;
   setReminders: (r: ReminderSettings) => void;
   onClose: () => void;
@@ -31,6 +34,13 @@ export default function ReminderModal({
             </label>
             <label className="flex justify-between"><span>সাইলেন্ট / মিটিং মোড</span><input type="checkbox" checked={reminders.silent} onChange={(e) => setReminders({ ...reminders, silent: e.target.checked })} /></label>
             <label className="flex justify-between"><span>জুমআর দরূদ স্মরণ</span><input type="checkbox" checked={reminders.fridayDurood} onChange={(e) => setReminders({ ...reminders, fridayDurood: e.target.checked })} /></label>
+            <div className="border-t border-[#DCE3E0] pt-3 space-y-2">
+              <label className="flex justify-between font-semibold"><span>হিজরি দিনের রিমাইন্ডার</span><input type="checkbox" checked={hijri.prefs.enabled} onChange={(e) => hijri.setPrefs({ ...hijri.prefs, enabled: e.target.checked })} /></label>
+              <p className="text-[11px] opacity-70">উপরের বিরতি ও সাইলেন্ট মোড থেকে আলাদা। রোজার দিনগুলোর আগের রাত ৮টায় এবং জুমআর সকাল ৭টায় জানাবে; অ্যাপ তখন বন্ধ থাকলে খুললেই জানাবে।</p>
+              {([['bid', 'আইয়ামে বীজ (প্রতি মাসের ১৩-১৫)'], ['arafah', 'আরাফার দিন (৯ জিলহজ)'], ['ashura', 'আশুরা (১০ মুহাররম)'], ['friday', 'জুমআর দিন (সকালে)']] as const).map(([k, label]) => (
+                <label key={k} className={`flex justify-between ${hijri.prefs.enabled ? '' : 'opacity-50'}`}><span>{label}</span><input type="checkbox" disabled={!hijri.prefs.enabled} checked={hijri.prefs[k]} onChange={(e) => hijri.setPrefs({ ...hijri.prefs, [k]: e.target.checked })} /></label>
+              ))}
+            </div>
             <div className="flex gap-2 pt-1">
               <button
                 onClick={() => {
