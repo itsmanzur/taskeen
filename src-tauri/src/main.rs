@@ -1,5 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod autobackup;
 mod db;
 mod keystore;
 
@@ -294,6 +295,49 @@ fn save_file(
     Ok(Some(path.display().to_string()))
 }
 
+/// Lets the user choose the folder for scheduled backups. None = cancelled.
+#[tauri::command(async)]
+fn pick_backup_folder(app: tauri::AppHandle) -> Result<Option<String>, String> {
+    use tauri_plugin_dialog::DialogExt;
+    let Some(p) = app.dialog().file().blocking_pick_folder() else {
+        return Ok(None);
+    };
+    let path = p.into_path().map_err(|e| e.to_string())?;
+    Ok(Some(path.display().to_string()))
+}
+
+#[tauri::command(async)]
+fn auto_backup_set_passphrase(passphrase: String) -> Result<(), String> {
+    if passphrase.trim().len() < 10 {
+        return Err("নিরাপত্তার জন্য পাসওয়ার্ড কমপক্ষে ১০ অক্ষরের হতে হবে".to_string());
+    }
+    keystore::set_backup_passphrase(&passphrase)
+}
+
+#[tauri::command(async)]
+fn auto_backup_has_passphrase() -> Result<bool, String> {
+    Ok(keystore::get_backup_passphrase()?.is_some())
+}
+
+#[tauri::command(async)]
+fn auto_backup_clear_passphrase() -> Result<(), String> {
+    keystore::clear_backup_passphrase()
+}
+
+/// Writes one encrypted backup into `folder` using the keychain passphrase, then rotates old ones.
+#[tauri::command(async)]
+fn auto_backup_run(folder: String, keep: usize, state: State<DbState>) -> Result<String, String> {
+    let pass = keystore::get_backup_passphrase()?
+        .ok_or_else(|| "স্বয়ংক্রিয় ব্যাকআপের পাসওয়ার্ড কীচেইনে নেই — আবার সেট করুন".to_string())?;
+    let encrypted = {
+        let conn = state.user_conn.lock().map_err(|e| e.to_string())?;
+        export_encrypted_backup(&conn, &pass)?
+    };
+    let stamp = autobackup::stamp_from_rfc3339(&rfc3339_now());
+    let path = autobackup::write_rotating(std::path::Path::new(&folder), &stamp, &encrypted, keep)?;
+    Ok(path.display().to_string())
+}
+
 #[tauri::command]
 fn set_mini_mode(mini: bool, window: tauri::WebviewWindow) -> Result<(), String> {
     if mini {
@@ -498,6 +542,11 @@ fn main() {
             get_crypto_status,
             delete_user_kv,
             save_file,
+            pick_backup_folder,
+            auto_backup_set_passphrase,
+            auto_backup_has_passphrase,
+            auto_backup_clear_passphrase,
+            auto_backup_run,
             set_mini_mode
         ])
         .run(tauri::generate_context!())

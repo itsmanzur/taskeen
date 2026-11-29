@@ -4,15 +4,19 @@ import { getLocalDateKey } from '../../lib/date';
 import { getCryptoStatus, setSecureWritesFrozen } from '../../lib/secureStorage';
 import { saveTextFile } from '../../lib/saveFile';
 import { Notify } from '../../lib/constants';
+import AutoBackupSection from './AutoBackupSection';
+import { AutoBackupConfig } from '../../hooks/useAutoBackup';
 
 export default function BackupModal({
   onClose,
   notify,
   reloadAllUserData,
+  autoBackup,
 }: {
   onClose: () => void;
   notify: Notify;
   reloadAllUserData: () => Promise<void>;
+  autoBackup: { cfg: AutoBackupConfig; update: (p: Partial<AutoBackupConfig>) => void; runNow: () => Promise<boolean> };
 }) {
   const [backupPass, setBackupPass] = useState<string>('');
   const [restorePass, setRestorePass] = useState<string>('');
@@ -29,7 +33,7 @@ export default function BackupModal({
 
   return (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-          <div className="bg-white text-[#0F1A17] w-full max-w-md rounded-2xl p-6 space-y-4 text-xs">
+          <div className="bg-white text-[#0F1A17] w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl p-6 space-y-4 text-xs">
             <div className="flex justify-between items-center">
               <h3 className="font-serif-bn font-bold text-base">এনক্রিপ্টেড ব্যাকআপ ও রিস্টোর</h3>
               <button onClick={() => onClose()}>✕</button>
@@ -64,6 +68,8 @@ export default function BackupModal({
                 ব্যাকআপ এক্সপোর্ট করুন
               </button>
             </div>
+
+            <AutoBackupSection cfg={autoBackup.cfg} update={autoBackup.update} runNow={autoBackup.runNow} notify={notify} />
 
             <div className="p-3 rounded-xl border border-[#DCE3E0] space-y-2">
               <p className="font-semibold">ব্যাকআপ থেকে রিস্টোর করুন</p>

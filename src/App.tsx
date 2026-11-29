@@ -11,6 +11,7 @@ import ShareCardModal from './components/modals/ShareCardModal';
 import StatsModal from './components/modals/StatsModal';
 import ReminderModal from './components/modals/ReminderModal';
 import BackupModal from './components/modals/BackupModal';
+import { useAutoBackup } from './hooks/useAutoBackup';
 import AddEntryModal from './components/modals/AddEntryModal';
 import AboutModal from './components/modals/AboutModal';
 import { OnboardingWizard, PinLockScreen, PinSettingsModal } from './components/OnboardingAndPin';
@@ -149,6 +150,7 @@ export default function App() {
     tadabburNotes, setTadabburNotes, reminders, setReminders, selectedItem, ...amal,
   });
   useReminderAlerts(reminders, notify);
+  const autoBackup = useAutoBackup(notify, isLocked);
   const audio = useAudioPlayer(selectedItem, notify);
 
   const incrementTasbih = () => {
@@ -335,7 +337,7 @@ export default function App() {
       )}
 
       {showBackupModal && (
-        <BackupModal onClose={() => setShowBackupModal(false)} notify={notify} reloadAllUserData={reloadAllUserDataFromSqlite} />
+        <BackupModal onClose={() => setShowBackupModal(false)} notify={notify} reloadAllUserData={reloadAllUserDataFromSqlite} autoBackup={autoBackup} />
       )}
 
       {showAddModal && (

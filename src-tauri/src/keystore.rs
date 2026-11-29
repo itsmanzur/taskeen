@@ -57,3 +57,34 @@ pub fn create_key() -> Result<[u8; 32], KeyError> {
     }
     Ok(key)
 }
+
+const BACKUP_ACCOUNT: &str = "auto-backup-passphrase-v1";
+
+fn backup_entry() -> Result<keyring::Entry, String> {
+    keyring::Entry::new(SERVICE, BACKUP_ACCOUNT).map_err(|e| e.to_string())
+}
+
+/// Stores the scheduled-backup passphrase in the OS keychain (never on disk).
+pub fn set_backup_passphrase(pass: &str) -> Result<(), String> {
+    let e = backup_entry()?;
+    e.set_password(pass).map_err(|e| e.to_string())?;
+    match e.get_password() {
+        Ok(back) if back == pass => Ok(()),
+        _ => Err("কীচেইনে পাসওয়ার্ড সেভ যাচাই ব্যর্থ".into()),
+    }
+}
+
+pub fn get_backup_passphrase() -> Result<Option<String>, String> {
+    match backup_entry()?.get_password() {
+        Ok(s) => Ok(Some(s)),
+        Err(keyring::Error::NoEntry) => Ok(None),
+        Err(e) => Err(e.to_string()),
+    }
+}
+
+pub fn clear_backup_passphrase() -> Result<(), String> {
+    match backup_entry()?.delete_credential() {
+        Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
+        Err(e) => Err(e.to_string()),
+    }
+}
