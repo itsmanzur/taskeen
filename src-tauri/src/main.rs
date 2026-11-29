@@ -3,6 +3,7 @@
 mod autobackup;
 mod db;
 mod keystore;
+mod reflookup;
 
 use db::{
     compute_sha256, delete_kv, export_encrypted_backup, get_all_items, get_all_kv, get_item_count,
@@ -338,6 +339,37 @@ fn auto_backup_run(folder: String, keep: usize, state: State<DbState>) -> Result
     Ok(path.display().to_string())
 }
 
+/// Add-entry wizard: fetches the Arabic text (and any grades) for a cited reference from the public dataset.
+/// `kind` is "hadith" or "quran"; for Quran `book` is ignored and `number`/`ayah` are surah/ayah.
+#[tauri::command(async)]
+fn lookup_reference(kind: String, book: String, number: u32, ayah: Option<u32>) -> Result<reflookup::Lookup, String> {
+    use std::io::Read;
+    let plan = match kind.as_str() {
+        "hadith" => reflookup::plan_hadith(&book, number)?,
+        "quran" => reflookup::plan_quran(number, ayah.unwrap_or(0))?,
+        _ => return Err("অজানা ধরন".to_string()),
+    };
+    let agent = ureq::AgentBuilder::new()
+        .timeout_connect(Duration::from_secs(10))
+        .timeout(Duration::from_secs(if plan.full_scan { 90 } else { 25 }))
+        .build();
+    let resp = agent.get(&plan.url).call().map_err(|e| match e {
+        ureq::Error::Status(404, _) => "এই নম্বরে কিছু পাওয়া যায়নি".to_string(),
+        other => format!("সংযোগ ব্যর্থ (ইন্টারনেট দরকার): {}", other),
+    })?;
+    let mut buf = String::new();
+    resp.into_reader()
+        .take(30 * 1024 * 1024)
+        .read_to_string(&mut buf)
+        .map_err(|e| e.to_string())?;
+    let json: serde_json::Value = serde_json::from_str(&buf).map_err(|_| "ডেটাসেট পড়া যায়নি".to_string())?;
+    if kind == "hadith" {
+        reflookup::parse_hadith(&json, &book, number, &plan.url)
+    } else {
+        reflookup::parse_quran(&json, number, ayah.unwrap_or(0), &plan.url)
+    }
+}
+
 #[tauri::command]
 fn set_mini_mode(mini: bool, window: tauri::WebviewWindow) -> Result<(), String> {
     if mini {
@@ -547,6 +579,7 @@ fn main() {
             auto_backup_has_passphrase,
             auto_backup_clear_passphrase,
             auto_backup_run,
+            lookup_reference,
             set_mini_mode
         ])
         .run(tauri::generate_context!())
