@@ -15,12 +15,12 @@ if not exist ".git" (
 
 echo === Checking local changes ===
 set "DIRTY="
-for /f "delims=" %%i in ('git status --porcelain') do set "DIRTY=1"
+for /f "delims=" %%i in ('git status --porcelain --untracked-files=no') do set "DIRTY=1"
 
 set "STASHED="
 if defined DIRTY (
   echo Local changes found. Saving them temporarily...
-  git stash push --include-untracked -m "auto-stash before update"
+  git stash push -m "auto-stash before update"
   if errorlevel 1 (
     echo [ERROR] Could not stash your changes. Nothing was updated.
     goto :end
