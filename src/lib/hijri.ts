@@ -10,6 +10,8 @@ export const HIJRI_MONTHS_BN = [
 
 const CALENDAR_IDS = ['islamic-umalqura', 'islamic-civil', 'islamic'];
 const OFFSET_KEY = 'taskeen_hijri_offset_v1';
+/** Bangladesh usually follows local moon sighting, about one day behind Umm al-Qura. */
+const DEFAULT_OFFSET = -1;
 
 export interface HijriDate { day: number; month: number; year: number }
 
@@ -30,10 +32,12 @@ function pickCalendar(): string | null {
   return workingId;
 }
 
-/** Manual correction for local moon-sighting differences (Bangladesh often differs from Umm al-Qura by 1-2 days). */
+/** Manual correction for local moon-sighting differences (default -1 for Bangladesh). */
 export function getHijriOffset(): number {
   try {
-    const n = Number(localStorage.getItem(OFFSET_KEY) || '0');
+    const raw = localStorage.getItem(OFFSET_KEY);
+    if (raw === null) return DEFAULT_OFFSET;
+    const n = Number(raw);
     return Number.isFinite(n) ? Math.max(-2, Math.min(2, Math.round(n))) : 0;
   } catch { return 0; }
 }

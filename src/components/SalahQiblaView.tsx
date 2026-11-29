@@ -619,11 +619,14 @@ export default function SalahQiblaView({
               className="w-full px-3 py-2 rounded-xl border border-[#D2DDD8] bg-transparent"
             >
               <option value={-2}>২ দিন পিছিয়ে</option>
-              <option value={-1}>১ দিন পিছিয়ে (বাংলাদেশে প্রায়ই)</option>
+              <option value={-1}>১ দিন পিছিয়ে (বাংলাদেশ — ডিফল্ট)</option>
               <option value={0}>সৌদি (উম্মুল কুরা) অনুযায়ী</option>
               <option value={1}>১ দিন এগিয়ে</option>
               <option value={2}>২ দিন এগিয়ে</option>
             </select>
+            <span className="block text-[10px] opacity-65">
+              নোট: তারিখ আনুমানিক। বাংলাদেশে চাঁদ দেখা কমিটির ঘোষণা অনুযায়ী রমজান, ঈদ ও শবে বরাত নির্ধারিত হয়, তাই ঘোষণার পর এখান থেকে ঠিক করে নিন।
+            </span>
           </label>
           <button
             onClick={() => {

@@ -369,7 +369,7 @@ export default function DashboardView({
                   </div>
                   <div className="text-xs opacity-85 pt-1.5 border-t border-[#0E5A45]/15">
                     {nextEvent
-                      ? `আসন্ন দিবস: ${nextEvent.name} (${nextEvent.daysLeft === 0 ? 'আজ' : `${nextEvent.daysLeft.toLocaleString('bn-BD')} দিন বাকি`})`
+                      ? `আসন্ন দিবস (আনুমানিক, চাঁদ দেখা সাপেক্ষে): ${nextEvent.name} (${nextEvent.daysLeft === 0 ? 'আজ' : `${nextEvent.daysLeft.toLocaleString('bn-BD')} দিন বাকি`})`
                       : 'আগামী ৬০ দিনে বিশেষ দিবস নেই'}
                   </div>
                 </div>
