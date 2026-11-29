@@ -45,7 +45,7 @@ export default function ReminderModal({
                   {[5, 6, 7, 8, 9, 10, 12, 15, 18, 20].map((h) => <option key={h} value={h}>{h.toLocaleString('bn-BD', { useGrouping: false })}:০০</option>)}
                 </select>
               </label>
-              <p className="text-[11px] opacity-70">শুধু "যাচাইকৃত" ও কোনো রিভিউয়ে ত্রুটি-চিহ্নিত নয় এমন দোয়া থেকে প্রতিদিন একটি। ফোকাস মোড চলাকালে নোটিফিকেশন আটকে থাকে, শেষে আসে।</p>
+              <p className="text-[11px] opacity-70">দোয়া, দরূদ ও ইস্তেগফার মিলিয়ে শুধু "যাচাইকৃত" ও কোনো রিভিউয়ে ত্রুটি-চিহ্নিত নয় এমন এন্ট্রি থেকে প্রতিদিন একটি। ফোকাস মোড চলাকালে নোটিফিকেশন আটকে থাকে, শেষে আসে।</p>
             </div>
             <div className="border-t border-[#DCE3E0] pt-3 space-y-2">
               <label className="flex justify-between font-semibold"><span>হিজরি দিনের রিমাইন্ডার</span><input type="checkbox" checked={hijri.prefs.enabled} onChange={(e) => hijri.setPrefs({ ...hijri.prefs, enabled: e.target.checked })} /></label>

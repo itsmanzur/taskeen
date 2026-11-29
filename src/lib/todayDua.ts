@@ -12,12 +12,12 @@ export function sanitizeTodayPrefs(v: unknown): TodayDuaPrefs {
 }
 
 /**
- * Only duas the alim has marked verified and that no review has flagged are ever suggested.
+ * Dua, durood and istighfar entries alike; only those the alim has marked verified and that no review has flagged are ever suggested.
  * Unreviewed / newly added entries (verified:false) never appear.
  */
 export function eligibleDuas(items: TaskeenItem[], statusOf: (id: string) => string): TaskeenItem[] {
   return items
-    .filter((i) => i.category === 'dua' && i.verified === true && statusOf(i.id) !== 'needs_fix' && statusOf(i.id) !== 'outdated')
+    .filter((i) => i.verified === true && statusOf(i.id) !== 'needs_fix' && statusOf(i.id) !== 'outdated')
     .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 }
 
