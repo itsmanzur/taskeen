@@ -1,9 +1,14 @@
+import TasbihHistoryChart from '../TasbihHistoryChart';
+import { TasbihHistory } from '../../lib/tasbihHistory';
+
 export default function StatsModal({
+  history,
   totalCount,
   streakFreeze,
   onToggleFreeze,
   onClose,
 }: {
+  history: TasbihHistory;
   totalCount: number;
   streakFreeze: boolean;
   onToggleFreeze: () => void;
@@ -23,6 +28,7 @@ export default function StatsModal({
                 <button onClick={() => onToggleFreeze()} className="mt-1 px-2 py-0.5 rounded bg-[#B4690E] text-white text-xs">{streakFreeze ? 'সক্রিয় ✓' : 'বন্ধ'}</button>
               </div>
             </div>
+            <TasbihHistoryChart history={history} />
             <button onClick={() => onClose()} className="w-full py-2 rounded-lg bg-[#0E5A45] text-white text-xs font-semibold">বন্ধ করুন</button>
           </div>
         </div>

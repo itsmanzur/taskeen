@@ -2,6 +2,8 @@ import React, { useMemo, useState } from 'react';
 import { Bell, Clock, Eye, LayoutGrid, Lock, Palette, RotateCcw, Settings, Shield, Sparkles, Type } from 'lucide-react';
 import { AsrMadhab, CalculationMethod, CITY_PRESETS, computePrayerTimesForPrefs, PrayerPrefsInput } from '../lib/prayerTimes';
 import { ReminderSettings } from '../types';
+import GlobalShortcutSection from './GlobalShortcutSection';
+import { GlobalShortcutsApi } from '../hooks/useGlobalShortcuts';
 
 export type AppTheme = 'andalusia' | 'sandstone' | 'midnight' | 'subhe-sadiq';
 export type UiFontFamily =
@@ -63,6 +65,7 @@ interface SettingsViewProps {
   onOpenBackupModal: () => void;
   reminders: ReminderSettings;
   onChangeReminders: (next: ReminderSettings) => void;
+  globalShortcuts: GlobalShortcutsApi;
 }
 
 const THEME_CARDS: { id: AppTheme; title: string; subtitle: string; previewBg: string; previewAccent: string }[] = [
@@ -98,6 +101,7 @@ export default function SettingsView({
   onOpenBackupModal,
   reminders,
   onChangeReminders,
+  globalShortcuts,
 }: SettingsViewProps) {
   const [prayerPrefs, setPrayerPrefs] = useState<PrayerPrefs>(() => {
     try {
@@ -510,6 +514,8 @@ export default function SettingsView({
           </button>
         </div>
       </section>
+
+      <GlobalShortcutSection api={globalShortcuts} />
     </div>
   );
 }

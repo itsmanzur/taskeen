@@ -163,6 +163,34 @@ fn update_tray_next_prayer(
     Ok(())
 }
 
+/// Global-shortcut target: bring the window forward, or put it away when it is already in front.
+#[tauri::command]
+fn toggle_main_window(app: tauri::AppHandle) -> Result<(), String> {
+    let win = app
+        .get_webview_window("main")
+        .ok_or_else(|| "main window not found".to_string())?;
+    let visible = win.is_visible().unwrap_or(false);
+    let minimized = win.is_minimized().unwrap_or(false);
+    let focused = win.is_focused().unwrap_or(false);
+    if visible && !minimized && focused {
+        // Hide only when a tray icon exists to bring it back; otherwise minimize.
+        let tray_ok = app
+            .try_state::<TrayAvailable>()
+            .map(|t| t.0.load(Ordering::Relaxed))
+            .unwrap_or(false);
+        if tray_ok {
+            win.hide().map_err(|e| e.to_string())?;
+        } else {
+            win.minimize().map_err(|e| e.to_string())?;
+        }
+    } else {
+        let _ = win.show();
+        let _ = win.unminimize();
+        let _ = win.set_focus();
+    }
+    Ok(())
+}
+
 #[tauri::command(async)]
 fn hash_app_pin(pin: String) -> Result<String, String> {
     hash_pin(&pin)
@@ -475,6 +503,7 @@ fn main() {
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .on_window_event(|window, event| {
             if window.label() == "main" {
                 if let WindowEvent::CloseRequested { api, .. } = event {
@@ -647,7 +676,8 @@ fn main() {
             make_backup_subfolder,
             auto_backup_list,
             auto_backup_restore,
-            set_mini_mode
+            set_mini_mode,
+            toggle_main_window
         ])
         .run(tauri::generate_context!())
         .expect("error while running Taskeen application");

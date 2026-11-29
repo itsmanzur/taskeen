@@ -27,6 +27,8 @@ import { DAILY_AMAL_LIST, DEFAULT_ITEMS, ThemeId, ViewId } from './lib/constants
 import { useAudioPlayer } from './hooks/useAudioPlayer';
 import { useReminderAlerts } from './hooks/useReminderAlerts';
 import { useHijriReminders } from './hooks/useHijriReminders';
+import { useTasbihHistory } from './hooks/useTasbihHistory';
+import { useGlobalShortcuts } from './hooks/useGlobalShortcuts';
 import { useUiPrefs } from './hooks/useUiPrefs';
 import { useUserDataSync } from './hooks/useUserDataSync';
 import { useCorrections } from './hooks/useCorrections';
@@ -161,15 +163,22 @@ export default function App() {
   const autoBackup = useAutoBackup(notify, isLocked);
   const audio = useAudioPlayer(selectedItem, notify);
 
-  const incrementTasbih = () => {
+  const tasbihHistory = useTasbihHistory(counts);
+  const bumpTasbih = (background: boolean) => {
     if (!selectedItem) return;
     const nextVal = (counts[selectedItem.id] || 0) + 1;
     setCounts((prev) => ({ ...prev, [selectedItem.id]: nextVal }));
     if (nextVal === target) {
       playSoftChime();
       notify(`মাশাআল্লাহ! ${target} বার তাসবীহ পূর্ণ হয়েছে।`);
+      if (background) {
+        invoke('send_reminder_notification', { title: 'তাসকীন', body: `মাশাআল্লাহ! ${target} বার পূর্ণ হয়েছে।` }).catch(() => {});
+      }
     }
   };
+  // Never pass the click event through as `background`.
+  const incrementTasbih = () => bumpTasbih(false);
+  const globalShortcuts = useGlobalShortcuts(() => bumpTasbih(true), !isLocked);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -311,7 +320,7 @@ export default function App() {
 
         <div className="flex-1 overflow-y-auto ts-scroll-area flex flex-col">
         <ViewRouter
-          {...{ activeView, setActiveView, darkMode, theme, changeTheme, uiPrefs, updateUiPrefs, notify, items: displayItems, library, reading, amal, notesApi, favorites, setFavorites, review, peer, duaLists, ramadan, corrections, exportReview, tadabburNotes, setTadabburNotes, setCounts, dailyDone, setDailyDone, reminders, setReminders, target, setTarget, currentCount, totalCount, incrementTasbih, audio, privacyBlur, setPrivacyBlur, nativeDbHash, nativeDbVerified, exportJson }}
+          {...{ activeView, setActiveView, darkMode, theme, changeTheme, uiPrefs, updateUiPrefs, notify, items: displayItems, library, reading, amal, notesApi, favorites, setFavorites, review, peer, duaLists, ramadan, globalShortcuts, corrections, exportReview, tadabburNotes, setTadabburNotes, setCounts, dailyDone, setDailyDone, reminders, setReminders, target, setTarget, currentCount, totalCount, incrementTasbih, audio, privacyBlur, setPrivacyBlur, nativeDbHash, nativeDbVerified, exportJson }}
           hasPin={Boolean(appPin)}
           onSelectItem={(it) => {
             audio.stop();
@@ -333,6 +342,7 @@ export default function App() {
 
       {showStatsModal && (
         <StatsModal
+          history={tasbihHistory}
           totalCount={totalCount}
           streakFreeze={streakFreeze}
           onToggleFreeze={() => setStreakFreeze((v) => !v)}

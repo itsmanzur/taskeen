@@ -2,6 +2,7 @@ import { PeerReviews } from '../hooks/usePeerReviews';
 import { DuaListsApi } from '../hooks/useDuaLists';
 import ListsView from './ListsView';
 import RamadanView from './RamadanView';
+import { GlobalShortcutsApi } from '../hooks/useGlobalShortcuts';
 import { RamadanStateApi } from '../hooks/useRamadanState';
 import { Dispatch, SetStateAction } from 'react';
 import { ReminderSettings, TaskeenItem } from '../types';
@@ -47,6 +48,7 @@ export interface ViewRouterProps {
   peer: PeerReviews;
   duaLists: DuaListsApi;
   ramadan: RamadanStateApi;
+  globalShortcuts: GlobalShortcutsApi;
   corrections: CorrectionsApi;
   exportReview: () => void;
   tadabburNotes: Record<string, string>;
@@ -79,7 +81,7 @@ export interface ViewRouterProps {
 export default function ViewRouter(props: ViewRouterProps) {
   const {
     activeView, setActiveView, darkMode, theme, changeTheme, uiPrefs, updateUiPrefs, notify, items,
-    library, reading, amal, notesApi, favorites, setFavorites, review, peer, duaLists, ramadan, corrections, exportReview,
+    library, reading, amal, notesApi, favorites, setFavorites, review, peer, duaLists, ramadan, globalShortcuts, corrections, exportReview,
     tadabburNotes, setTadabburNotes, setCounts, dailyDone, setDailyDone, reminders, setReminders,
     target, setTarget, currentCount, totalCount, incrementTasbih, audio, privacyBlur, setPrivacyBlur,
     hasPin, nativeDbHash, nativeDbVerified, exportJson, onSelectItem, onOpenShare, onOpenPin,
@@ -217,6 +219,7 @@ export default function ViewRouter(props: ViewRouterProps) {
             onOpenBackupModal={() => onOpenBackup()}
             reminders={reminders}
             onChangeReminders={setReminders}
+            globalShortcuts={globalShortcuts}
           />
         )}
 
