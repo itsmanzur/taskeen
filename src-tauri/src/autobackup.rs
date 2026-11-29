@@ -79,7 +79,8 @@ pub fn write_rotating(dir: &Path, stamp: &str, content: &str, keep: usize) -> Re
 
 
 /// Common cloud-sync folders that exist on this machine: (label, path).
-pub fn cloud_candidates(home: &Path, onedrive_env: Option<&str>) -> Vec<(String, PathBuf)> {
+/// `drive_roots` are extra mount points to probe for Google Drive's "My Drive" (Windows drive letters).
+pub fn cloud_candidates(home: &Path, onedrive_env: Option<&str>, drive_roots: &[PathBuf]) -> Vec<(String, PathBuf)> {
     let mut out: Vec<(String, PathBuf)> = Vec::new();
     let mut push = |label: &str, p: PathBuf| {
         if p.is_dir() && !out.iter().any(|(_, q)| *q == p) {
@@ -90,10 +91,37 @@ pub fn cloud_candidates(home: &Path, onedrive_env: Option<&str>) -> Vec<(String,
         push("OneDrive", PathBuf::from(od));
     }
     push("OneDrive", home.join("OneDrive"));
+    // Work/school OneDrive: "OneDrive - <Org>"
+    if let Ok(rd) = fs::read_dir(home) {
+        let mut names: Vec<String> = rd.filter_map(|e| e.ok()).filter_map(|e| e.file_name().into_string().ok()).collect();
+        names.sort();
+        for n in names.iter().filter(|n| n.starts_with("OneDrive")) {
+            push("OneDrive", home.join(n));
+        }
+    }
     push("Dropbox", home.join("Dropbox"));
     push("Google Drive", home.join("Google Drive"));
     push("Google Drive", home.join("Google Drive").join("My Drive"));
     push("Google Drive", home.join("My Drive"));
+    // Windows: Google Drive for desktop mounts a virtual drive such as G:\My Drive
+    for r in drive_roots {
+        push("Google Drive", r.join("My Drive"));
+    }
+    // macOS: ~/Library/CloudStorage/GoogleDrive-<account>/My Drive, Dropbox, OneDrive-*
+    let cs = home.join("Library").join("CloudStorage");
+    if let Ok(rd) = fs::read_dir(&cs) {
+        let mut names: Vec<String> = rd.filter_map(|e| e.ok()).filter_map(|e| e.file_name().into_string().ok()).collect();
+        names.sort();
+        for n in names {
+            if n.starts_with("GoogleDrive-") {
+                push("Google Drive", cs.join(&n).join("My Drive"));
+            } else if n.starts_with("Dropbox") {
+                push("Dropbox", cs.join(&n));
+            } else if n.starts_with("OneDrive") {
+                push("OneDrive", cs.join(&n));
+            }
+        }
+    }
     push("iCloud Drive", home.join("Library").join("Mobile Documents").join("com~apple~CloudDocs"));
     push("iCloud Drive", home.join("iCloudDrive"));
     out
@@ -202,9 +230,12 @@ mod tests {
         let home = tmpdir("home");
         fs::create_dir_all(home.join("Dropbox")).unwrap();
         fs::create_dir_all(home.join("OneDrive")).unwrap();
-        let c = cloud_candidates(&home, Some(home.join("OneDrive").to_str().unwrap()));
+        let fake_g = tmpdir("gdrive");
+        fs::create_dir_all(fake_g.join("My Drive")).unwrap();
+        let c = cloud_candidates(&home, Some(home.join("OneDrive").to_str().unwrap()), &[fake_g.clone()]);
         let labels: Vec<&str> = c.iter().map(|x| x.0.as_str()).collect();
-        assert_eq!(labels, vec!["OneDrive", "Dropbox"]); // no duplicate OneDrive
+        assert_eq!(labels, vec!["OneDrive", "Dropbox", "Google Drive"]); // no duplicate OneDrive
+        assert!(c[2].1.ends_with("My Drive"));
         let sub = make_subfolder(&home.join("Dropbox")).unwrap();
         assert!(sub.ends_with("Taskeen-Backup"));
         write_rotating(&sub, "20261101-000000", "AAA", 5).unwrap();

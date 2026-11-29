@@ -126,14 +126,24 @@ export default function AutoBackupSection({ cfg, update, runNow, notify, reloadA
 
       <Step n={1} title="কোথায় রাখবেন?" done={Boolean(cfg.folder)}>
         <div className="flex flex-wrap gap-1.5">
-          {clouds.map((c) => (
-            <button key={c.path} onClick={() => useCloud(c)} className="px-2.5 py-1.5 rounded-lg border border-[#0E5A45] text-[#0A4736] font-semibold bg-white">
-              ☁ {c.label}
-            </button>
-          ))}
+          {['OneDrive', 'Google Drive', 'Dropbox'].map((label) => {
+            const found = clouds.find((c) => c.label === label);
+            return (
+              <button
+                key={label}
+                onClick={() => (found ? useCloud(found) : notify(`${label} এই পিসিতে পাওয়া যায়নি — ${label} ডেস্কটপ অ্যাপ ইনস্টল ও সাইন-ইন করে আবার দেখুন, অথবা "অন্য ফোল্ডার" বাছুন`, 6000))}
+                className={`px-2.5 py-1.5 rounded-lg border font-semibold ${found ? 'border-[#0E5A45] text-[#0A4736] bg-white' : 'border-[#DCE3E0] text-[#9AA7A2] bg-[#F4F7F5]'}`}
+              >
+                ☁ {label}
+              </button>
+            );
+          })}
+          {clouds.some((c) => c.label === 'iCloud Drive') && (
+            <button onClick={() => useCloud(clouds.find((c) => c.label === 'iCloud Drive')!)} className="px-2.5 py-1.5 rounded-lg border border-[#0E5A45] text-[#0A4736] font-semibold bg-white">☁ iCloud Drive</button>
+          )}
           <button onClick={pickFolder} className="px-2.5 py-1.5 rounded-lg border border-[#C9D3CF] bg-white">📁 অন্য ফোল্ডার</button>
         </div>
-        {clouds.length === 0 && <p className="text-[10px] text-[#5B6B66]">কোনো ক্লাউড ফোল্ডার পাওয়া যায়নি। OneDrive/Dropbox/Google Drive ইনস্টল থাকলে সেটি এখানে দেখাবে; না থাকলে যেকোনো ফোল্ডার বাছুন।</p>}
+        <p className="text-[10px] text-[#5B6B66]">ধূসর বোতাম মানে ওই অ্যাপ এই পিসিতে পাওয়া যায়নি।</p>
         {cfg.folder && <p className="text-[11px] text-[#0A4736] break-all">✓ {cfg.folder}</p>}
       </Step>
 

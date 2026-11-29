@@ -359,7 +359,12 @@ fn detect_cloud_folders() -> Vec<CloudFolder> {
         .map(PathBuf::from);
     let Some(home) = home else { return vec![] };
     let od = std::env::var("OneDrive").ok();
-    autobackup::cloud_candidates(&home, od.as_deref())
+    // Google Drive for desktop appears as a virtual drive (e.g. G:\My Drive) on Windows.
+    #[cfg(windows)]
+    let roots: Vec<PathBuf> = (b'C'..=b'Z').map(|c| PathBuf::from(format!("{}:\\", c as char))).collect();
+    #[cfg(not(windows))]
+    let roots: Vec<PathBuf> = vec![];
+    autobackup::cloud_candidates(&home, od.as_deref(), &roots)
         .into_iter()
         .map(|(label, p)| CloudFolder { label, path: p.display().to_string() })
         .collect()
