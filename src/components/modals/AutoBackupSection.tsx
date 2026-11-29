@@ -24,6 +24,12 @@ export function backupNameToDate(name: string): string {
   return d.toLocaleString('bn-BD');
 }
 
+const CLOUD_DOWNLOAD: Record<string, string> = {
+  'OneDrive': 'https://www.microsoft.com/microsoft-365/onedrive/download',
+  'Google Drive': 'https://www.google.com/drive/download/',
+  'Dropbox': 'https://www.dropbox.com/install',
+};
+
 const fmtSize = (n: number) => (n > 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
 
 function Step({ n, title, done, children }: { n: number; title: string; done: boolean; children: React.ReactNode }) {
@@ -131,7 +137,11 @@ export default function AutoBackupSection({ cfg, update, runNow, notify, reloadA
             return (
               <button
                 key={label}
-                onClick={() => (found ? useCloud(found) : notify(`${label} এই পিসিতে পাওয়া যায়নি — ${label} ডেস্কটপ অ্যাপ ইনস্টল ও সাইন-ইন করে আবার দেখুন, অথবা "অন্য ফোল্ডার" বাছুন`, 6000))}
+                onClick={() => {
+                  if (found) { void useCloud(found); return; }
+                  notify(`${label} এই পিসিতে নেই — ব্রাউজারে ডাউনলোড পাতা খুলছি। ইনস্টল ও সাইন-ইনের পর অ্যাপ আবার খুলে এখানে ফিরুন`, 7000);
+                  invoke('open_external_url', { url: CLOUD_DOWNLOAD[label] }).catch((err) => notify(String(err)));
+                }}
                 className={`px-2.5 py-1.5 rounded-lg border font-semibold ${found ? 'border-[#0E5A45] text-[#0A4736] bg-white' : 'border-[#DCE3E0] text-[#9AA7A2] bg-[#F4F7F5]'}`}
               >
                 ☁ {label}
@@ -143,7 +153,7 @@ export default function AutoBackupSection({ cfg, update, runNow, notify, reloadA
           )}
           <button onClick={pickFolder} className="px-2.5 py-1.5 rounded-lg border border-[#C9D3CF] bg-white">📁 অন্য ফোল্ডার</button>
         </div>
-        <p className="text-[10px] text-[#5B6B66]">ধূসর বোতাম মানে ওই অ্যাপ এই পিসিতে পাওয়া যায়নি।</p>
+        <p className="text-[10px] text-[#5B6B66]">ধূসর বোতাম মানে ওই অ্যাপ এই পিসিতে পাওয়া যায়নি — চাপলে ব্রাউজারে তার ডাউনলোড পাতা খুলবে। স্বয়ংক্রিয় ব্যাকআপের জন্য ডেস্কটপ অ্যাপ লাগে, শুধু ওয়েবসাইটে সাইন-ইন যথেষ্ট নয়।</p>
         {cfg.folder && <p className="text-[11px] text-[#0A4736] break-all">✓ {cfg.folder}</p>}
       </Step>
 
