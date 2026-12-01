@@ -5,6 +5,7 @@ import RamadanView from './RamadanView';
 import SituationsView from './SituationsView';
 import RevisionView from './RevisionView';
 import { SrsApi } from '../hooks/useSrs';
+import { SrsReminderApi } from '../hooks/useSrsReminder';
 import { TodayDuaApi } from '../hooks/useTodayDua';
 import { GlobalShortcutsApi } from '../hooks/useGlobalShortcuts';
 import { RamadanStateApi } from '../hooks/useRamadanState';
@@ -54,6 +55,7 @@ export interface ViewRouterProps {
   ramadan: RamadanStateApi;
   globalShortcuts: GlobalShortcutsApi;
   srs: SrsApi;
+  srsReminder: SrsReminderApi;
   todayDua: TodayDuaApi;
   onOpenFocus: () => void;
   corrections: CorrectionsApi;
@@ -88,7 +90,7 @@ export interface ViewRouterProps {
 export default function ViewRouter(props: ViewRouterProps) {
   const {
     activeView, setActiveView, darkMode, theme, changeTheme, uiPrefs, updateUiPrefs, notify, items,
-    library, reading, amal, notesApi, favorites, setFavorites, review, peer, duaLists, ramadan, srs, globalShortcuts, todayDua, onOpenFocus, corrections, exportReview,
+    library, reading, amal, notesApi, favorites, setFavorites, review, peer, duaLists, ramadan, srs, srsReminder, globalShortcuts, todayDua, onOpenFocus, corrections, exportReview,
     tadabburNotes, setTadabburNotes, setCounts, dailyDone, setDailyDone, reminders, setReminders,
     target, setTarget, currentCount, totalCount, incrementTasbih, audio, privacyBlur, setPrivacyBlur,
     hasPin, nativeDbHash, nativeDbVerified, exportJson, onSelectItem, onOpenShare, onOpenPin,
@@ -183,6 +185,7 @@ export default function ViewRouter(props: ViewRouterProps) {
           <RevisionView
             items={items}
             srs={srs}
+            reminder={srsReminder}
             statusOf={review.statusOf}
             reading={reading}
             onOpenItem={(it) => { onSelectItem(it); setActiveView('library'); }}

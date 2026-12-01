@@ -118,3 +118,30 @@ export function sanitizeCards(v: unknown): SrsCard[] {
   }
   return out.slice(0, 2000);
 }
+
+// ---- revision reminder ----
+
+export interface SrsReminderPrefs { enabled: boolean; hour: number }
+export const DEFAULT_SRS_REMINDER: SrsReminderPrefs = { enabled: true, hour: 18 };
+export const SRS_REMINDER_HOURS = [6, 8, 12, 15, 18, 20];
+export const SRS_LATEST_HOUR = 22;
+
+export function sanitizeReminderPrefs(v: unknown): SrsReminderPrefs {
+  const o = (v && typeof v === 'object' ? v : {}) as Partial<SrsReminderPrefs>;
+  return { enabled: o.enabled !== false, hour: SRS_REMINDER_HOURS.includes(Number(o.hour)) ? Number(o.hour) : DEFAULT_SRS_REMINDER.hour };
+}
+
+/** Due once per day, from the chosen hour until 22:00, and only when something is actually waiting. */
+export function reminderDue(now: Date, prefs: SrsReminderPrefs, waiting: number, firedDay: string): boolean {
+  return prefs.enabled && waiting > 0 && firedDay !== dayKey(now) && now.getHours() >= prefs.hour && now.getHours() < SRS_LATEST_HOUR;
+}
+
+export function reminderText(waiting: number, reviews: number): { title: string; body: string } {
+  const bn = (n: number) => n.toLocaleString('bn-BD', { useGrouping: false });
+  return {
+    title: 'মুখস্থ রিভিশনের সময়',
+    body: reviews > 0
+      ? `আজ ${bn(waiting)}টি দোয়া সামনে আছে (${bn(reviews)}টি রিভিশন)। কয়েক মিনিটেই হয়ে যাবে।`
+      : `আজ ${bn(waiting)}টি নতুন দোয়া মুখস্থের জন্য অপেক্ষায় আছে।`,
+  };
+}

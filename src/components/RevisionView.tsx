@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { TaskeenItem } from '../types';
 import { SrsApi, NEW_PER_DAY_CHOICES } from '../hooks/useSrs';
+import { SrsReminderApi } from '../hooks/useSrsReminder';
 import { ReadingPrefs } from '../hooks/useReadingPrefs';
-import { buildQueue, dayKey, Grade, intervalLabel, isMature, isNew, nextInterval, stats } from '../lib/srs';
+import { buildQueue, dayKey, SRS_REMINDER_HOURS, Grade, intervalLabel, isMature, isNew, nextInterval, stats } from '../lib/srs';
 import { playSoftChime } from '../lib/chime';
 
 const bn = (n: number) => n.toLocaleString('bn-BD', { useGrouping: false });
@@ -14,10 +15,11 @@ const GRADES: { g: Grade; label: string; key: string; cls: string }[] = [
 ];
 
 export default function RevisionView({
-  items, srs, statusOf, reading, onOpenItem,
+  items, srs, reminder, statusOf, reading, onOpenItem,
 }: {
   items: TaskeenItem[];
   srs: SrsApi;
+  reminder: SrsReminderApi;
   statusOf: (id: string) => string;
   reading: ReadingPrefs;
   onOpenItem: (item: TaskeenItem) => void;
@@ -144,6 +146,12 @@ export default function RevisionView({
           <label className="text-xs flex items-center gap-2">দিনে নতুন
             <select value={srs.newPerDay} onChange={(e) => srs.setNewPerDay(Number(e.target.value))} className="px-2 py-1 rounded border bg-transparent">
               {NEW_PER_DAY_CHOICES.map((n) => <option key={n} value={n}>{bn(n)}টি</option>)}
+            </select>
+          </label>
+          <label className="text-xs flex items-center gap-2">
+            <input type="checkbox" checked={reminder.prefs.enabled} onChange={(e) => reminder.setPrefs({ ...reminder.prefs, enabled: e.target.checked })} /> নোটিফিকেশন
+            <select disabled={!reminder.prefs.enabled} value={reminder.prefs.hour} onChange={(e) => reminder.setPrefs({ ...reminder.prefs, hour: Number(e.target.value) })} aria-label="নোটিফিকেশনের সময়" className="px-2 py-1 rounded border bg-transparent">
+              {SRS_REMINDER_HOURS.map((h) => <option key={h} value={h}>{bn(h)}:০০</option>)}
             </select>
           </label>
           {queueLen === 0 && st.total > 0 && nextDue && <span className="text-xs opacity-70">পরের রিভিশন: {intervalLabel(Math.max(1, Math.round((new Date(nextDue).getTime() - new Date(today).getTime()) / 86400000)))} পরে</span>}
