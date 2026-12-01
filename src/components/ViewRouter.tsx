@@ -3,6 +3,8 @@ import { DuaListsApi } from '../hooks/useDuaLists';
 import ListsView from './ListsView';
 import RamadanView from './RamadanView';
 import SituationsView from './SituationsView';
+import RevisionView from './RevisionView';
+import { SrsApi } from '../hooks/useSrs';
 import { TodayDuaApi } from '../hooks/useTodayDua';
 import { GlobalShortcutsApi } from '../hooks/useGlobalShortcuts';
 import { RamadanStateApi } from '../hooks/useRamadanState';
@@ -51,6 +53,7 @@ export interface ViewRouterProps {
   duaLists: DuaListsApi;
   ramadan: RamadanStateApi;
   globalShortcuts: GlobalShortcutsApi;
+  srs: SrsApi;
   todayDua: TodayDuaApi;
   onOpenFocus: () => void;
   corrections: CorrectionsApi;
@@ -85,7 +88,7 @@ export interface ViewRouterProps {
 export default function ViewRouter(props: ViewRouterProps) {
   const {
     activeView, setActiveView, darkMode, theme, changeTheme, uiPrefs, updateUiPrefs, notify, items,
-    library, reading, amal, notesApi, favorites, setFavorites, review, peer, duaLists, ramadan, globalShortcuts, todayDua, onOpenFocus, corrections, exportReview,
+    library, reading, amal, notesApi, favorites, setFavorites, review, peer, duaLists, ramadan, srs, globalShortcuts, todayDua, onOpenFocus, corrections, exportReview,
     tadabburNotes, setTadabburNotes, setCounts, dailyDone, setDailyDone, reminders, setReminders,
     target, setTarget, currentCount, totalCount, incrementTasbih, audio, privacyBlur, setPrivacyBlur,
     hasPin, nativeDbHash, nativeDbVerified, exportJson, onSelectItem, onOpenShare, onOpenPin,
@@ -173,6 +176,16 @@ export default function ViewRouter(props: ViewRouterProps) {
             wasiyyah={wasiyyah}
             onSaveWasiyyah={setWasiyyah}
             onNotify={notify}
+          />
+        )}
+
+        {activeView === 'revision' && (
+          <RevisionView
+            items={items}
+            srs={srs}
+            statusOf={review.statusOf}
+            reading={reading}
+            onOpenItem={(it) => { onSelectItem(it); setActiveView('library'); }}
           />
         )}
 
@@ -288,6 +301,7 @@ export default function ViewRouter(props: ViewRouterProps) {
             corrections={corrections}
             onExportReview={exportReview}
             onOpenFocus={onOpenFocus}
+            srs={srs}
             tadabburNotes={tadabburNotes}
             setTadabburNotes={setTadabburNotes}
             setCounts={setCounts}

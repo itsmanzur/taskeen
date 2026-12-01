@@ -30,6 +30,7 @@ import { useHijriReminders } from './hooks/useHijriReminders';
 import { useTasbihHistory } from './hooks/useTasbihHistory';
 import { useGlobalShortcuts } from './hooks/useGlobalShortcuts';
 import { useTodayDua } from './hooks/useTodayDua';
+import { useSrs } from './hooks/useSrs';
 import FocusSession from './components/FocusSession';
 import { useUiPrefs } from './hooks/useUiPrefs';
 import { useUserDataSync } from './hooks/useUserDataSync';
@@ -113,6 +114,7 @@ export default function App() {
   const peer = usePeerReviews(displayItems, review);
   const duaLists = useDuaLists();
   const ramadan = useRamadanState();
+  const srs = useSrs();
   const library = useLibraryFilters(displayItems, favorites, review.statusOf, peer.conflictOf);
   const { search, setSearch, setSelectedId, selectedItem } = library;
   const amal = useAmalifyState();
@@ -329,7 +331,7 @@ export default function App() {
 
         <div className="flex-1 overflow-y-auto ts-scroll-area flex flex-col">
         <ViewRouter
-          {...{ activeView, setActiveView, darkMode, theme, changeTheme, uiPrefs, updateUiPrefs, notify, items: displayItems, library, reading, amal, notesApi, favorites, setFavorites, review, peer, duaLists, ramadan, globalShortcuts, todayDua, onOpenFocus: () => setFocusOpen(true), corrections, exportReview, tadabburNotes, setTadabburNotes, setCounts, dailyDone, setDailyDone, reminders, setReminders, target, setTarget, currentCount, totalCount, incrementTasbih, audio, privacyBlur, setPrivacyBlur, nativeDbHash, nativeDbVerified, exportJson }}
+          {...{ activeView, setActiveView, darkMode, theme, changeTheme, uiPrefs, updateUiPrefs, notify, items: displayItems, library, reading, amal, notesApi, favorites, setFavorites, review, peer, duaLists, ramadan, srs, globalShortcuts, todayDua, onOpenFocus: () => setFocusOpen(true), corrections, exportReview, tadabburNotes, setTadabburNotes, setCounts, dailyDone, setDailyDone, reminders, setReminders, target, setTarget, currentCount, totalCount, incrementTasbih, audio, privacyBlur, setPrivacyBlur, nativeDbHash, nativeDbVerified, exportJson }}
           hasPin={Boolean(appPin)}
           onSelectItem={(it) => {
             audio.stop();

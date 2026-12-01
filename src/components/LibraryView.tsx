@@ -1,3 +1,4 @@
+import { SrsApi } from '../hooks/useSrs';
 import { useState } from 'react';
 import { Copy } from 'lucide-react';
 import { RefStatus, TaskeenItem } from '../types';
@@ -37,6 +38,7 @@ interface LibraryViewProps {
   audio: AudioPlayer;
   onOpenShare: () => void;
   onOpenFocus: () => void;
+  srs: SrsApi;
   notify: Notify;
 }
 
@@ -50,7 +52,7 @@ export default function LibraryView(props: LibraryViewProps) {
   const {
     darkMode, items, lib, reading, onSelectItem, favorites, setFavorites,
     review, peer, corrections, onExportReview, tadabburNotes, setTadabburNotes, setCounts,
-    target, setTarget, currentCount, totalCount, onIncrementTasbih: incrementTasbih, onOpenFocus,
+    target, setTarget, currentCount, totalCount, onIncrementTasbih: incrementTasbih, onOpenFocus, srs,
     dailyDone, setDailyDone, audio, onOpenShare, notify,
   } = props;
   const { filteredItems, selectedItem, category, setCategory, emotion, setEmotion, gradeFilter, setGradeFilter, bookFilter, setBookFilter, reviewFilter, setReviewFilter, refFilter, setRefFilter } = lib;
@@ -428,6 +430,9 @@ export default function LibraryView(props: LibraryViewProps) {
                 <button onClick={() => selectedItem && setCounts((p) => ({ ...p, [selectedItem.id]: 0 }))} className="underline opacity-75">রিসেট</button>
               </div>
               <button onClick={() => onOpenFocus()} disabled={!selectedItem} className="w-full mt-3 py-2 rounded-lg border border-[#0E5A45] text-[#0A4736] text-xs font-semibold disabled:opacity-40">ফোকাস মোড (Ctrl+Shift+F)</button>
+              {selectedItem && (
+                <button onClick={() => { if (srs.has(selectedItem.id)) { srs.remove(selectedItem.id); notify('মুখস্থ তালিকা থেকে সরানো হয়েছে'); } else { srs.add(selectedItem.id); notify('মুখস্থ তালিকায় যোগ হয়েছে'); } }} className="w-full mt-2 py-2 rounded-lg border border-[#D2DDD8] text-xs font-semibold">{srs.has(selectedItem.id) ? '✓ মুখস্থ তালিকায় আছে (সরান)' : '+ মুখস্থ তালিকায় যোগ করুন'}</button>
+              )}
             </div>
 
             <div className="border-t border-[#DCE3E0] pt-4">
