@@ -2,6 +2,7 @@ import { PeerReviews } from '../hooks/usePeerReviews';
 import { DuaListsApi } from '../hooks/useDuaLists';
 import ListsView from './ListsView';
 import RamadanView from './RamadanView';
+import SituationsView from './SituationsView';
 import { TodayDuaApi } from '../hooks/useTodayDua';
 import { GlobalShortcutsApi } from '../hooks/useGlobalShortcuts';
 import { RamadanStateApi } from '../hooks/useRamadanState';
@@ -172,6 +173,14 @@ export default function ViewRouter(props: ViewRouterProps) {
             wasiyyah={wasiyyah}
             onSaveWasiyyah={setWasiyyah}
             onNotify={notify}
+          />
+        )}
+
+        {activeView === 'situations' && (
+          <SituationsView
+            items={items}
+            statusOf={review.statusOf}
+            onOpenItem={(it) => { onSelectItem(it); setActiveView('library'); }}
           />
         )}
 
