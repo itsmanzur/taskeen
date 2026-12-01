@@ -5,6 +5,7 @@ import { SrsReminderApi } from '../hooks/useSrsReminder';
 import { ReadingPrefs } from '../hooks/useReadingPrefs';
 import { buildQueue, dayKey, SRS_REMINDER_HOURS, Grade, intervalLabel, isMature, isNew, nextInterval, stats } from '../lib/srs';
 import { playSoftChime } from '../lib/chime';
+import { blankWidth, clozeRatio, maskIndices, tokenize } from '../lib/cloze';
 
 const bn = (n: number) => n.toLocaleString('bn-BD', { useGrouping: false });
 const GRADES: { g: Grade; label: string; key: string; cls: string }[] = [
@@ -33,24 +34,33 @@ export default function RevisionView({
   const [queue, setQueue] = useState<string[] | null>(null);
   const [revealed, setRevealed] = useState(false);
   const [done, setDone] = useState(0);
+  const [shown, setShown] = useState<number[]>([]); // blanks the learner uncovered as hints
   const [query, setQuery] = useState('');
 
-  const start = () => { setQueue(buildQueue(cards, today, srs.newPerDay, srs.introducedToday)); setRevealed(false); setDone(0); };
+  const start = () => { setQueue(buildQueue(cards, today, srs.newPerDay, srs.introducedToday)); setRevealed(false); setDone(0); setShown([]); };
   const curId = queue && queue.length ? queue[0] : null;
   const cur = curId ? byId.get(curId) : undefined;
   const curCard = curId ? cards.find((c) => c.id === curId) : undefined;
+
+  // Cloze: hide some words, more as the card matures; fall back to the whole text when unsuitable.
+  const tokens = useMemo(() => (cur ? tokenize(cur.arabic_uthmani) : []), [cur]);
+  const mask = useMemo(
+    () => (cur && curCard && srs.mode === 'cloze' ? maskIndices(tokens, clozeRatio(curCard.reps), `${cur.id}:${curCard.reps}:${curCard.lapses}:${curCard.last || ''}`) : null),
+    [cur, curCard, tokens, srs.mode],
+  );
+  const hinted = shown.length > 0;
 
   const answer = (g: Grade) => {
     if (!queue || !curId) return;
     srs.grade(curId, g);
     const rest = queue.slice(1);
     const next = g === 'again' ? [...rest, curId] : rest;
-    setQueue(next); setRevealed(false); setDone((n) => n + 1);
+    setQueue(next); setRevealed(false); setShown([]); setDone((n) => n + 1);
     if (next.length === 0) playSoftChime();
   };
 
-  const live = useRef({ revealed, answer, queue });
-  live.current = { revealed, answer, queue };
+  const live = useRef({ revealed, answer, queue, hinted });
+  live.current = { revealed, answer, queue, hinted };
   useEffect(() => {
     if (!queue) return;
     const onKey = (e: KeyboardEvent) => {
@@ -60,7 +70,8 @@ export default function RevisionView({
       if (!r && (e.code === 'Space' || e.key === 'Enter')) { e.preventDefault(); e.stopPropagation(); setRevealed(true); return; }
       if (r) {
         const hit = GRADES.find((x) => x.key === e.key);
-        if (hit) { e.preventDefault(); e.stopPropagation(); a(hit.g); }
+        if (hit && hit.g === 'easy' && live.current.hinted) { e.preventDefault(); e.stopPropagation(); }
+        else if (hit) { e.preventDefault(); e.stopPropagation(); a(hit.g); }
         else if (e.code === 'Space') { e.preventDefault(); e.stopPropagation(); } // never let the app-wide counter fire
       }
     };
@@ -94,12 +105,25 @@ export default function RevisionView({
             <div className="text-[11px] opacity-60">{isNew(curCard) ? 'নতুন দোয়া' : `রিভিশন · ধাপ ${bn(curCard.reps)}`}</div>
             <h2 className="font-serif-bn font-bold text-lg">{cur.title_bn}</h2>
             <p className="text-sm opacity-80 leading-relaxed">{cur.bangla_meaning}</p>
-            {!revealed ? (
+            {mask && !revealed && (
+              <>
+                <p dir="rtl" className={`leading-[2.4] ${reading.arabicFont === 'amiri' ? 'font-arabic-amiri' : 'font-arabic-scheherazade'}`} style={{ fontSize: `${Math.max(reading.arabicSize, 28)}px` }} data-testid="cloze-text">
+                  {tokens.map((t, i) => mask.has(i) && !shown.includes(i)
+                    ? <button key={i} type="button" aria-label="ফাঁক — ক্লিক করে শব্দটি দেখুন" onClick={() => setShown((p) => [...p, i])}
+                        className="inline-block mx-1 align-baseline border-b-2 border-dashed border-[#0E5A45] text-transparent select-none" style={{ minWidth: `${blankWidth(t.text) * 0.55}em` }}>{'\u00A0'}</button>
+                    : <span key={i} className="mx-1">{t.text}</span>)}
+                </p>
+                <p className="text-xs opacity-60">ফাঁকগুলো মনে করে পূরণ করুন। আটকে গেলে ফাঁকে ক্লিক করে সাহায্য নিন{hinted ? ` (সাহায্য নিয়েছেন: ${bn(shown.length)}টি)` : ''}।</p>
+                <button onClick={() => setRevealed(true)} className="px-6 py-3 rounded-xl bg-[#0E5A45] text-white font-semibold">উত্তর দেখুন (Space)</button>
+              </>
+            )}
+            {!mask && !revealed && (
               <>
                 <p className="text-xs opacity-60">আরবি পাঠটি মনে মনে (বা মুখে) পড়ে দেখুন, তারপর উত্তর দেখুন।</p>
                 <button onClick={() => setRevealed(true)} className="px-6 py-3 rounded-xl bg-[#0E5A45] text-white font-semibold">উত্তর দেখুন (Space)</button>
               </>
-            ) : (
+            )}
+            {revealed && (
               <>
                 <p dir="rtl" className={`leading-[2.2] ${reading.arabicFont === 'amiri' ? 'font-arabic-amiri' : 'font-arabic-scheherazade'}`} style={{ fontSize: `${Math.max(reading.arabicSize, 28)}px` }}>{cur.arabic_uthmani}</p>
                 {cur.bangla_pronunciation && <p className="text-sm opacity-80">{cur.bangla_pronunciation}</p>}
@@ -107,9 +131,10 @@ export default function RevisionView({
                 {(!cur.verified || statusOf(cur.id) === 'needs_fix' || statusOf(cur.id) === 'outdated') && (
                   <p className="text-[11px] text-[#9B1C1C]">সতর্কতা: এই এন্ট্রি এখনো যাচাইকৃত নয় বা সংশোধন দরকার — মুখস্থের আগে মূল সূত্র মিলিয়ে নিন।</p>
                 )}
+                {hinted && <p className="text-[11px] opacity-70">সাহায্য নিয়েছেন, তাই "সহজ" বন্ধ।</p>}
                 <div className="grid grid-cols-4 gap-2 pt-2">
                   {GRADES.map((x) => (
-                    <button key={x.g} onClick={() => answer(x.g)} className={`${x.cls} text-white rounded-xl py-3 text-sm font-semibold`}>
+                    <button key={x.g} onClick={() => answer(x.g)} disabled={hinted && x.g === 'easy'} className={`${x.cls} text-white rounded-xl py-3 text-sm font-semibold disabled:opacity-30`}>
                       {x.label} <span className="opacity-70 text-[10px]">({x.key})</span>
                       <span className="block text-[10px] font-normal opacity-80">{intervalLabel(nextInterval(curCard, x.g))}</span>
                     </button>
@@ -143,6 +168,12 @@ export default function RevisionView({
           <button onClick={start} disabled={queueLen === 0} className="px-5 py-2.5 rounded-xl bg-[#0E5A45] text-white text-sm font-semibold disabled:opacity-40">
             {queueLen > 0 ? `শুরু করুন (${bn(queueLen)}টি)` : 'আজকের জন্য কিছু নেই'}
           </button>
+          <label className="text-xs flex items-center gap-2">অনুশীলন
+            <select value={srs.mode} onChange={(e) => srs.setMode(e.target.value === 'cloze' ? 'cloze' : 'full')} aria-label="অনুশীলনের ধরন" className="px-2 py-1 rounded border bg-transparent">
+              <option value="full">পুরো আরবি মনে করা</option>
+              <option value="cloze">ফাঁক পূরণ (ক্রমে কঠিন)</option>
+            </select>
+          </label>
           <label className="text-xs flex items-center gap-2">দিনে নতুন
             <select value={srs.newPerDay} onChange={(e) => srs.setNewPerDay(Number(e.target.value))} className="px-2 py-1 rounded border bg-transparent">
               {NEW_PER_DAY_CHOICES.map((n) => <option key={n} value={n}>{bn(n)}টি</option>)}

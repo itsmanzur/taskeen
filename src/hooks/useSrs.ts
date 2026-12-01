@@ -4,7 +4,8 @@ import { applyGrade, dayKey, Grade, newCard, sanitizeCards, SrsCard } from '../l
 const KEY = 'taskeen_srs_v1';
 export const NEW_PER_DAY_CHOICES = [3, 5, 10, 20];
 
-interface State { cards: SrsCard[]; newPerDay: number; introduced: Record<string, number> }
+export type SrsMode = 'full' | 'cloze';
+interface State { cards: SrsCard[]; newPerDay: number; introduced: Record<string, number>; mode: SrsMode }
 
 const load = (): State => {
   try {
@@ -12,8 +13,8 @@ const load = (): State => {
     const npd = NEW_PER_DAY_CHOICES.includes(v.newPerDay) ? v.newPerDay : 5;
     const intro: Record<string, number> = {};
     if (v.introduced && typeof v.introduced === 'object') for (const [k, n] of Object.entries(v.introduced)) if (/^\d{4}-\d{2}-\d{2}$/.test(k) && Number.isFinite(n)) intro[k] = Number(n);
-    return { cards: sanitizeCards(v.cards), newPerDay: npd, introduced: intro };
-  } catch { return { cards: [], newPerDay: 5, introduced: {} }; }
+    return { cards: sanitizeCards(v.cards), newPerDay: npd, introduced: intro, mode: v.mode === 'cloze' ? 'cloze' : 'full' };
+  } catch { return { cards: [], newPerDay: 5, introduced: {}, mode: 'full' }; }
 };
 
 /** Memorisation deck + schedule. Stored (encrypted by the storage shim) under taskeen_srs_v1. */
@@ -29,6 +30,8 @@ export function useSrs() {
   return {
     cards: state.cards,
     newPerDay: state.newPerDay,
+    mode: state.mode,
+    setMode: (m: SrsMode) => commit((s) => ({ ...s, mode: m === 'cloze' ? 'cloze' : 'full' })),
     introducedToday: state.introduced[today()] || 0,
     has: (id: string) => state.cards.some((c) => c.id === id),
     add: (id: string) => commit((s) => (s.cards.some((c) => c.id === id) ? s : { ...s, cards: [...s.cards, newCard(id, today())] })),
