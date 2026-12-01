@@ -27,3 +27,4 @@ desktop.ini
 # Generated caches
 __pycache__/
 .ref-cache/
+store/out/

@@ -28,6 +28,9 @@
   "bundle": {
     "active": true,
     "targets": "all",
+    "publisher": "Manzurul Islam",
+    "category": "Lifestyle",
+    "shortDescription": "Taskeen — Authentic Dua, Durood & Istighfar Desktop Companion",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",

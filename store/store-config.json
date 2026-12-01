@@ -1,0 +1,8 @@
+{
+  "_comment": "Partner Center-এ নাম রিজার্ভ করার পর Product identity পাতা থেকে নিচের তিনটি মান (identityName, publisher, publisherDisplayName) হুবহু কপি করে বসান। displayName হলো রিজার্ভ করা নাম। যতক্ষণ না বসানো হচ্ছে, লোকাল টেস্টের ডিফল্ট মান কাজ করবে — সেটা Store-এ জমা দেওয়া যাবে না।",
+  "displayName": "Taskeen",
+  "identityName": "Taskeen.Local",
+  "publisher": "CN=Taskeen",
+  "publisherDisplayName": "Manzurul Islam",
+  "minWindows": "10.0.17763.0"
+}

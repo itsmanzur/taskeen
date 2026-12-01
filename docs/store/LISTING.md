@@ -1,0 +1,72 @@
+# Microsoft Store listing draft (Taskeen)
+
+> ধর্মীয় কনটেন্টের দাবি (যেমন "সহীহ") আলিম/মালিক চূড়ান্ত করবেন — নিচের ভাষা ইচ্ছাকৃতভাবে সতর্ক। ১৭১টি সূত্রের যাচাই শেষ হলে "যাচাই চলমান" অংশ বদলান/সরান।
+
+## Product name
+Taskeen (রিজার্ভ করা নামটি ফাঁকা না থাকলে: "Taskeen: Dua & Durood")
+
+## Short description (≤100 chars, en)
+Dua, durood and istighfar companion with references you can check.
+
+## Description — English
+Taskeen is a calm desktop companion for daily dua, durood and istighfar — built around one idea: every dua should come with a reference you can look up and verify yourself.
+
+**What you can do**
+- Browse duas, durood and istighfar with Arabic text, pronunciation and Bengali meaning
+- See the source reference for each entry and check it against the original text
+- Today's dua, with an optional reminder, and a distraction-free focus mode
+- Tasbih counter with history graph and an optional global shortcut
+- Situation-based duas (travel, rain, visiting the sick and more)
+- Memorization revision with spaced repetition and fill-in-the-blank practice
+- Ramadan mode: sehri/iftar times, night tracker, Quran-completion pace
+- Hijri-date reminders: White Days, Arafah, Ashura, Friday
+- Make your own lists; export a dua or list as a PDF or poster
+- Your data stays on your computer, encrypted. No account, no ads, no analytics.
+
+**Verification status**
+Reference verification is ongoing. Entries are marked with their verification status inside the app; entries not yet verified are labelled as such. Please report any mistake you find.
+
+## Description — বাংলা
+তাসকীন দৈনন্দিন দোয়া, দরূদ ও ইস্তেগফারের জন্য একটি শান্ত ডেস্কটপ সঙ্গী। মূল ভাবনা একটাই: প্রতিটি দোয়ার সাথে থাকবে এমন সূত্র, যা আপনি নিজে খুঁজে যাচাই করতে পারবেন।
+
+**যা করতে পারবেন**
+- আরবি টেক্সট, উচ্চারণ ও বাংলা অর্থসহ দোয়া, দরূদ ও ইস্তেগফার পড়া
+- প্রতিটি এন্ট্রির সূত্র দেখা ও মূল টেক্সটের সাথে মিলিয়ে নেওয়া
+- আজকের দোয়া (ঐচ্ছিক রিমাইন্ডারসহ) ও মনোযোগের ফোকাস মোড
+- ইতিহাস-গ্রাফ ও ঐচ্ছিক গ্লোবাল শর্টকাটসহ তাসবীহ কাউন্টার
+- প্রসঙ্গভিত্তিক দোয়া (সফর, বৃষ্টি, রোগীর সেবা ইত্যাদি)
+- স্পেসড রিপিটিশন ও ফাঁক-পূরণে মুখস্থ রিভিশন
+- রমযান মোড: সাহরি/ইফতার, রাতের হিসাব, খতমের গতি
+- হিজরি রিমাইন্ডার: আইয়ামে বীজ, আরাফা, আশুরা, জুমা
+- নিজের তালিকা বানানো; দোয়া বা তালিকা PDF/পোস্টার হিসেবে এক্সপোর্ট
+- আপনার তথ্য এনক্রিপ্টেড অবস্থায় আপনার কম্পিউটারেই থাকে। অ্যাকাউন্ট, বিজ্ঞাপন বা অ্যানালিটিক্স নেই।
+
+**যাচাইয়ের অবস্থা**
+সূত্র যাচাইয়ের কাজ চলমান। প্রতিটি এন্ট্রির যাচাই-অবস্থা অ্যাপের ভেতরে দেখানো হয়; যেগুলো এখনো যাচাই হয়নি সেগুলো সেভাবেই চিহ্নিত। কোনো ভুল পেলে জানাবেন।
+
+## What's new (first release)
+First release.
+
+## Keywords (≤7)
+dua, durood, istighfar, tasbih, ramadan, hijri, islamic
+
+## Category
+Lifestyle (বিকল্প: Books & reference)
+
+## Support / website / contact
+GitHub: https://github.com/itsmanzur/taskeen  ·  Email: [YOUR-EMAIL-HERE]
+
+## Age rating (IARC) — প্রশ্নের উত্তর সম্ভাব্য
+সহিংসতা/যৌনতা/ভাষা/জুয়া/ইউজার-জেনারেটেড কনটেন্ট/অনলাইন শেয়ারিং: সব "না"। ইন্টারনেট ব্যবহার: হ্যাঁ (শুধু ঐচ্ছিক সূত্র-যাচাই ও সিঙ্ক)। ফলাফল সাধারণত "সবার জন্য"। শেষে নিজে প্রশ্নগুলো পড়ে নিশ্চিত করুন।
+
+## Certification notes (জমার সময় "Notes for certification")
+This is a packaged desktop app (Tauri/WebView2) and declares the runFullTrust capability, because it uses a native process to store an encrypted local database, show notifications and register an optional global shortcut. Network use is limited to optional Quran/hadith text lookup (raw.githubusercontent.com) and optional user-configured encrypted backup sync. No login is required to test.
+
+## Screenshots (≥1, ভালো ≥4; 1366×768 বা বড়, PNG)
+1. ড্যাশবোর্ড (আজকের দোয়া কার্ডসহ)
+2. দোয়ার বিস্তারিত — সূত্র ও যাচাই-অবস্থা
+3. মুখস্থ রিভিশন / ফাঁক পূরণ
+4. রমযান মোড
+5. তাসবীহ ও ইতিহাস-গ্রাফ
+6. পোস্টার এক্সপোর্ট
+লোগো (1:1 box art): `src-tauri/icons/source-icon.png` (1024×1024) থেকে 1080×1080 বা 300×300 বানান।
