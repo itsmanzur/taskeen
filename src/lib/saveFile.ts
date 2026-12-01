@@ -59,3 +59,22 @@ export async function savePngDataUrl(defaultName: string, dataUrl: string): Prom
   });
   return path ? 'saved' : 'cancelled';
 }
+
+/** Saves raw bytes (e.g. a generated PDF). */
+export async function savePdfBytes(defaultName: string, bytes: Uint8Array): Promise<SaveResult> {
+  if (!isTauri()) {
+    browserDownload(defaultName, new Blob([bytes as BlobPart], { type: 'application/pdf' }));
+    return 'saved';
+  }
+  let bin = '';
+  const step = 0x8000;
+  for (let i = 0; i < bytes.length; i += step) bin += String.fromCharCode(...bytes.subarray(i, i + step));
+  const path = await invoke<string | null>('save_file', {
+    defaultName,
+    filterName: 'PDF',
+    extensions: ['pdf'],
+    content: btoa(bin),
+    isBase64: true,
+  });
+  return path ? 'saved' : 'cancelled';
+}

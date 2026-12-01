@@ -58,6 +58,7 @@ export interface ViewRouterProps {
   srsReminder: SrsReminderApi;
   todayDua: TodayDuaApi;
   onOpenFocus: () => void;
+  onOpenPoster: (title: string, items: TaskeenItem[]) => void;
   corrections: CorrectionsApi;
   exportReview: () => void;
   tadabburNotes: Record<string, string>;
@@ -90,7 +91,7 @@ export interface ViewRouterProps {
 export default function ViewRouter(props: ViewRouterProps) {
   const {
     activeView, setActiveView, darkMode, theme, changeTheme, uiPrefs, updateUiPrefs, notify, items,
-    library, reading, amal, notesApi, favorites, setFavorites, review, peer, duaLists, ramadan, srs, srsReminder, globalShortcuts, todayDua, onOpenFocus, corrections, exportReview,
+    library, reading, amal, notesApi, favorites, setFavorites, review, peer, duaLists, ramadan, srs, srsReminder, globalShortcuts, todayDua, onOpenFocus, onOpenPoster, corrections, exportReview,
     tadabburNotes, setTadabburNotes, setCounts, dailyDone, setDailyDone, reminders, setReminders,
     target, setTarget, currentCount, totalCount, incrementTasbih, audio, privacyBlur, setPrivacyBlur,
     hasPin, nativeDbHash, nativeDbVerified, exportJson, onSelectItem, onOpenShare, onOpenPin,
@@ -217,6 +218,7 @@ export default function ViewRouter(props: ViewRouterProps) {
           <ListsView
             items={items}
             api={duaLists}
+            onOpenPoster={onOpenPoster}
             reading={reading}
             onCount={(id, d) => setCounts((p) => ({ ...p, [id]: (p[id] || 0) + d }))}
             notify={notify}
@@ -304,6 +306,7 @@ export default function ViewRouter(props: ViewRouterProps) {
             corrections={corrections}
             onExportReview={exportReview}
             onOpenFocus={onOpenFocus}
+            onOpenPoster={onOpenPoster}
             srs={srs}
             tadabburNotes={tadabburNotes}
             setTadabburNotes={setTadabburNotes}

@@ -38,6 +38,7 @@ interface LibraryViewProps {
   audio: AudioPlayer;
   onOpenShare: () => void;
   onOpenFocus: () => void;
+  onOpenPoster: (title: string, items: TaskeenItem[]) => void;
   srs: SrsApi;
   notify: Notify;
 }
@@ -52,7 +53,7 @@ export default function LibraryView(props: LibraryViewProps) {
   const {
     darkMode, items, lib, reading, onSelectItem, favorites, setFavorites,
     review, peer, corrections, onExportReview, tadabburNotes, setTadabburNotes, setCounts,
-    target, setTarget, currentCount, totalCount, onIncrementTasbih: incrementTasbih, onOpenFocus, srs,
+    target, setTarget, currentCount, totalCount, onIncrementTasbih: incrementTasbih, onOpenFocus, onOpenPoster, srs,
     dailyDone, setDailyDone, audio, onOpenShare, notify,
   } = props;
   const { filteredItems, selectedItem, category, setCategory, emotion, setEmotion, gradeFilter, setGradeFilter, bookFilter, setBookFilter, reviewFilter, setReviewFilter, refFilter, setRefFilter } = lib;
@@ -205,6 +206,7 @@ export default function LibraryView(props: LibraryViewProps) {
                     <button onClick={() => setArabicSize((s) => Math.max(20, s - 2))} className="w-7 h-7 rounded border border-[#D2DDD8] text-xs font-bold">A-</button>
                     <button onClick={() => setArabicSize((s) => Math.min(42, s + 2))} className="w-7 h-7 rounded border border-[#D2DDD8] text-xs font-bold">A+</button>
                     <button onClick={() => onOpenShare()} className="px-2 py-1 rounded border border-[#0E5A45] text-[#0A4736] text-xs font-medium">কার্ড শেয়ার</button>
+                    <button onClick={() => onOpenPoster(selectedItem.title_bn, [selectedItem])} className="px-2 py-1 rounded border border-[#0E5A45] text-[#0A4736] text-xs font-medium">পোস্টার/PDF</button>
                     <button
                       onClick={() => copyItem(selectedItem, notify)}
                       className="px-2 py-1 rounded border border-[#D2DDD8] text-xs flex items-center gap-1"

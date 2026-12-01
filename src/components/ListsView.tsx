@@ -13,12 +13,14 @@ export default function ListsView({
   api,
   reading,
   onCount,
+  onOpenPoster,
   notify,
 }: {
   items: TaskeenItem[];
   api: DuaListsApi;
   reading: ReadingPrefs;
   onCount: (itemId: string, delta: number) => void;
+  onOpenPoster: (title: string, items: TaskeenItem[]) => void;
   notify: Notify;
 }) {
   const [selectedId, setSelectedId] = useState<string>(api.lists[0]?.id || '');
@@ -98,6 +100,7 @@ export default function ListsView({
                 )}
                 <div className="flex gap-2">
                   <button disabled={!listItems.length} onClick={() => setGuided(true)} className="px-4 py-2 rounded-xl bg-[#0E5A45] text-white font-semibold disabled:opacity-40">▶ শুরু করুন</button>
+                  <button disabled={!listItems.length} onClick={() => list && onOpenPoster(list.name, listItems)} className="px-4 py-2 rounded-xl border border-[#0E5A45] text-[#0A4736] font-semibold disabled:opacity-40">PDF / পোস্টার</button>
                   {done.length > 0 && <button onClick={() => { api.resetToday(list.id); notify('আজকের অগ্রগতি মুছে ফেলা হয়েছে'); }} className="px-3 py-2 rounded-xl border border-[#D2DDD8] text-xs">আজকের হিসাব রিসেট</button>}
                 </div>
               </div>

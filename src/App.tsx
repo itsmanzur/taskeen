@@ -33,6 +33,7 @@ import { useTodayDua } from './hooks/useTodayDua';
 import { useSrs } from './hooks/useSrs';
 import { useSrsReminder } from './hooks/useSrsReminder';
 import FocusSession from './components/FocusSession';
+import PosterExportModal from './components/modals/PosterExportModal';
 import { useUiPrefs } from './hooks/useUiPrefs';
 import { useUserDataSync } from './hooks/useUserDataSync';
 import { useCorrections } from './hooks/useCorrections';
@@ -164,6 +165,7 @@ export default function App() {
     tadabburNotes, setTadabburNotes, reminders, setReminders, selectedItem, ...amal,
   });
   const [focusOpen, setFocusOpen] = useState<boolean>(false);
+  const [posterJob, setPosterJob] = useState<{ title: string; items: TaskeenItem[] } | null>(null);
   useReminderAlerts(reminders, notify, focusOpen);
   const hijriRem = useHijriReminders(notify, focusOpen);
   const autoBackup = useAutoBackup(notify, isLocked);
@@ -194,6 +196,7 @@ export default function App() {
         setShowRemModal(false);
         setShowStatsModal(false);
         setShowShareModal(false);
+        setPosterJob(null);
         setShowBackupModal(false);
         setShowPinModal(false);
         setShowAboutModal(false);
@@ -333,7 +336,7 @@ export default function App() {
 
         <div className="flex-1 overflow-y-auto ts-scroll-area flex flex-col">
         <ViewRouter
-          {...{ activeView, setActiveView, darkMode, theme, changeTheme, uiPrefs, updateUiPrefs, notify, items: displayItems, library, reading, amal, notesApi, favorites, setFavorites, review, peer, duaLists, ramadan, srs, srsReminder, globalShortcuts, todayDua, onOpenFocus: () => setFocusOpen(true), corrections, exportReview, tadabburNotes, setTadabburNotes, setCounts, dailyDone, setDailyDone, reminders, setReminders, target, setTarget, currentCount, totalCount, incrementTasbih, audio, privacyBlur, setPrivacyBlur, nativeDbHash, nativeDbVerified, exportJson }}
+          {...{ activeView, setActiveView, darkMode, theme, changeTheme, uiPrefs, updateUiPrefs, notify, items: displayItems, library, reading, amal, notesApi, favorites, setFavorites, review, peer, duaLists, ramadan, srs, srsReminder, globalShortcuts, todayDua, onOpenFocus: () => setFocusOpen(true), onOpenPoster: (title: string, its: TaskeenItem[]) => setPosterJob({ title, items: its }), corrections, exportReview, tadabburNotes, setTadabburNotes, setCounts, dailyDone, setDailyDone, reminders, setReminders, target, setTarget, currentCount, totalCount, incrementTasbih, audio, privacyBlur, setPrivacyBlur, nativeDbHash, nativeDbVerified, exportJson }}
           hasPin={Boolean(appPin)}
           onSelectItem={(it) => {
             audio.stop();
@@ -351,6 +354,10 @@ export default function App() {
 
       {showShareModal && selectedItem && (
         <ShareCardModal item={selectedItem} onClose={() => setShowShareModal(false)} notify={notify} />
+      )}
+
+      {posterJob && (
+        <PosterExportModal title={posterJob.title} items={posterJob.items} onClose={() => setPosterJob(null)} notify={notify} />
       )}
 
       {focusOpen && selectedItem && (
