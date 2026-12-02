@@ -15,6 +15,7 @@ import DashboardView from './DashboardView';
 import MyDayView from './MyDayView';
 import CalendarView from './CalendarView';
 import { CalendarEventsApi } from '../hooks/useCalendarEvents';
+import { QazaApi } from '../hooks/useQaza';
 import MuhasabahNiyyahView from './MuhasabahNiyyahView';
 import ToolsView from './ToolsView';
 import TodoQiblaReportsView from './TodoQiblaReportsView';
@@ -60,6 +61,7 @@ export interface ViewRouterProps {
   srs: SrsApi;
   srsReminder: SrsReminderApi;
   calendar: CalendarEventsApi;
+  qaza: QazaApi;
   todayDua: TodayDuaApi;
   onOpenFocus: () => void;
   onOpenPoster: (title: string, items: TaskeenItem[]) => void;
@@ -95,7 +97,7 @@ export interface ViewRouterProps {
 export default function ViewRouter(props: ViewRouterProps) {
   const {
     activeView, setActiveView, darkMode, theme, changeTheme, uiPrefs, updateUiPrefs, notify, items,
-    library, reading, amal, notesApi, favorites, setFavorites, review, peer, duaLists, ramadan, srs, srsReminder, calendar, globalShortcuts, todayDua, onOpenFocus, onOpenPoster, corrections, exportReview,
+    library, reading, amal, notesApi, favorites, setFavorites, review, peer, duaLists, ramadan, srs, srsReminder, calendar, qaza, globalShortcuts, todayDua, onOpenFocus, onOpenPoster, corrections, exportReview,
     tadabburNotes, setTadabburNotes, setCounts, dailyDone, setDailyDone, reminders, setReminders,
     target, setTarget, currentCount, totalCount, incrementTasbih, audio, privacyBlur, setPrivacyBlur,
     hasPin, nativeDbHash, nativeDbVerified, exportJson, onSelectItem, onOpenShare, onOpenPin,
@@ -104,7 +106,7 @@ export default function ViewRouter(props: ViewRouterProps) {
   const {
     prayers, cyclePrayer, todos, setTodos, fastingDays, setFastingDays, sadaqahList, setSadaqahList,
     quranState, setQuranState, muhasabahEntries, setMuhasabahEntries, niyyahGoals, setNiyyahGoals,
-    zakatWealth, setZakatWealth, wasiyyah, setWasiyyah,
+    zakatWealth, setZakatWealth, wasiyyah, setWasiyyah, setPrayerStatus,
   } = amal;
   const { notes, noteCategories, saveNotes, saveNoteCategories } = notesApi;
   const selectedItem = library.selectedItem;
@@ -184,6 +186,8 @@ export default function ViewRouter(props: ViewRouterProps) {
             darkMode={darkMode}
             prayers={prayers}
             onCyclePrayer={cyclePrayer}
+            onSetPrayerStatus={setPrayerStatus}
+            qaza={qaza}
             onNotify={notify}
           />
         )}

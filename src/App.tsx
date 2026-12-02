@@ -28,6 +28,7 @@ import { useAudioPlayer } from './hooks/useAudioPlayer';
 import { useReminderAlerts } from './hooks/useReminderAlerts';
 import { useHijriReminders } from './hooks/useHijriReminders';
 import { useCalendarEvents } from './hooks/useCalendarEvents';
+import { useQaza } from './hooks/useQaza';
 import { useTasbihHistory } from './hooks/useTasbihHistory';
 import { useGlobalShortcuts } from './hooks/useGlobalShortcuts';
 import { useTodayDua } from './hooks/useTodayDua';
@@ -170,6 +171,7 @@ export default function App() {
   useReminderAlerts(reminders, notify, focusOpen);
   const hijriRem = useHijriReminders(notify, focusOpen);
   const calendar = useCalendarEvents(notify, focusOpen);
+  const qaza = useQaza();
   const autoBackup = useAutoBackup(notify, isLocked);
   const audio = useAudioPlayer(selectedItem, notify);
 
@@ -338,7 +340,7 @@ export default function App() {
 
         <div className="flex-1 overflow-y-auto ts-scroll-area flex flex-col">
         <ViewRouter
-          {...{ activeView, setActiveView, darkMode, theme, changeTheme, uiPrefs, updateUiPrefs, notify, items: displayItems, library, reading, amal, notesApi, favorites, setFavorites, review, peer, duaLists, ramadan, srs, srsReminder, calendar, globalShortcuts, todayDua, onOpenFocus: () => setFocusOpen(true), onOpenPoster: (title: string, its: TaskeenItem[]) => setPosterJob({ title, items: its }), corrections, exportReview, tadabburNotes, setTadabburNotes, setCounts, dailyDone, setDailyDone, reminders, setReminders, target, setTarget, currentCount, totalCount, incrementTasbih, audio, privacyBlur, setPrivacyBlur, nativeDbHash, nativeDbVerified, exportJson }}
+          {...{ activeView, setActiveView, darkMode, theme, changeTheme, uiPrefs, updateUiPrefs, notify, items: displayItems, library, reading, amal, notesApi, favorites, setFavorites, review, peer, duaLists, ramadan, srs, srsReminder, calendar, qaza, globalShortcuts, todayDua, onOpenFocus: () => setFocusOpen(true), onOpenPoster: (title: string, its: TaskeenItem[]) => setPosterJob({ title, items: its }), corrections, exportReview, tadabburNotes, setTadabburNotes, setCounts, dailyDone, setDailyDone, reminders, setReminders, target, setTarget, currentCount, totalCount, incrementTasbih, audio, privacyBlur, setPrivacyBlur, nativeDbHash, nativeDbVerified, exportJson }}
           hasPin={Boolean(appPin)}
           onSelectItem={(it) => {
             audio.stop();

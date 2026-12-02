@@ -1,9 +1,11 @@
 import React, { useMemo, useState } from 'react';
-import { invoke } from '@tauri-apps/api/core';
-import { CheckCircle2, Clock, Compass, History, MapPin, Minus, Plus } from 'lucide-react';
+import { CalendarDays, CheckCircle2, Clock, Compass, History, MapPin, Minus, Plus } from 'lucide-react';
 import { getHijriOffset, setHijriOffset } from '../lib/hijri';
 import { PrayerDay, PrayerName, PrayerStatus, PrayerTimes } from './DashboardView';
 import { getLocalDateKey } from '../lib/date';
+import PrayerMonthGrid from './PrayerMonthGrid';
+import { QazaApi } from '../hooks/useQaza';
+import { adjust, estimate, GOALS, importFromTracker, lastDays, payOne, pendingImports, progressPct, QAZA_KEYS, QAZA_LABEL_BN, totalOwed } from '../lib/qaza';
 import {
   AsrMadhab,
   CalculationMethod,
@@ -19,6 +21,8 @@ interface SalahQiblaViewProps {
   darkMode: boolean;
   prayers: Record<string, PrayerDay>;
   onCyclePrayer: (prayer: PrayerName) => void;
+  onSetPrayerStatus: (dateKey: string, prayer: PrayerName, status: PrayerStatus) => void;
+  qaza: QazaApi;
   onNotify: (msg: string) => void;
 }
 
@@ -66,6 +70,8 @@ export default function SalahQiblaView({
   darkMode,
   prayers,
   onCyclePrayer,
+  onSetPrayerStatus,
+  qaza,
   onNotify,
 }: SalahQiblaViewProps) {
   const todayKey = getLocalDateKey();
@@ -123,31 +129,17 @@ export default function SalahQiblaView({
     return weeks;
   }, [prayers]);
 
-  const [subTab, setSubTab] = useState<'today' | 'qaza'>('today');
+  const [subTab, setSubTab] = useState<'today' | 'qaza' | 'month'>('today');
 
-  // Qaza Manager State
-  type QazaKey = 'fajr' | 'dhuhr' | 'asr' | 'maghrib' | 'isha' | 'witr';
-  const [qazaCounts, setQazaCounts] = useState<Record<QazaKey, number>>(() => {
-    try {
-      const saved = localStorage.getItem('taskeen_qaza_v1');
-      if (saved) return JSON.parse(saved);
-    } catch {}
-    return { fajr: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0, witr: 0 };
-  });
-  const [qazaDailyGoal, setQazaDailyGoal] = useState<number>(() => {
-    try { return Number(localStorage.getItem('taskeen_qaza_goal_v1') || '2') || 2; } catch { return 2; }
-  });
-
-  const updateQaza = (next: Record<QazaKey, number>) => {
-    setQazaCounts(next);
-    try {
-      localStorage.setItem('taskeen_qaza_v1', JSON.stringify(next));
-      invoke('upsert_user_kv', { key: 'taskeen_qaza_v1', value: JSON.stringify(next) }).catch(() => {});
-    } catch {}
-  };
-
-  const totalQaza = Object.values(qazaCounts).reduce((a, b) => a + b, 0);
-  const estDays = qazaDailyGoal > 0 ? Math.ceil(totalQaza / qazaDailyGoal) : 0;
+  const q = qaza.state;
+  const totalQaza = totalOwed(q);
+  const pace = estimate(q, new Date());
+  const pct = progressPct(q);
+  const series = lastDays(q.log, new Date(), 30);
+  const maxPaid = Math.max(1, ...series.map((d) => d.paid));
+  const waitingImport = pendingImports(q, prayers).length;
+  const bnNum = (n: number) => n.toLocaleString('bn-BD', { useGrouping: false });
+  const finishDate = pace.days && pace.days > 0 ? new Date(Date.now() + pace.days * 86400000).toLocaleDateString('bn-BD', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
 
   const cardCls = darkMode ? 'ts-card border' : 'ts-card border';
 
@@ -158,6 +150,7 @@ export default function SalahQiblaView({
         {[
           { id: 'today', label: 'আজকের নামাজ ও কিবলা', icon: <Compass className="w-4 h-4" /> },
           { id: 'qaza', label: `কাযা নামাজ ম্যানেজার (${totalQaza})`, icon: <History className="w-4 h-4" /> },
+          { id: 'month', label: 'মাসিক নামাজ-ছক', icon: <CalendarDays className="w-4 h-4" /> },
         ].map((t) => (
           <button
             key={t.id}
@@ -172,108 +165,119 @@ export default function SalahQiblaView({
         ))}
       </div>
 
+      {subTab === 'month' && <PrayerMonthGrid prayers={prayers} onSet={onSetPrayerStatus} />}
+
       {subTab === 'qaza' && (
         <div className="space-y-5">
-          <div className="ts-bento-card ts-card-accent-left p-5 flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <h2 className="font-serif-bn font-bold text-xl">কাযা (Qaza) নামাজ ম্যানেজার</h2>
-              <p className="text-xs ts-muted-text mt-1">
-                জমে থাকা কাযা নামাজের হিসাব রাখুন; প্রতিদিন ১-২ ওয়াক্ত আদায় করে “আদায় ✓” চাপলে স্বয়ংক্রিয়ভাবে কমে যাবে।
+          <div className="ts-bento-card ts-card-accent-left p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h2 className="font-serif-bn font-bold text-xl">কাযা (Qaza) নামাজ ম্যানেজার</h2>
+                <p className="text-xs ts-muted-text mt-1">জমে থাকা কাযার হিসাব রাখুন; “আদায় ✓” চাপলে সংখ্যা কমে এবং আজকের আদায় লগে যোগ হয়।</p>
+              </div>
+              <div className="flex items-center gap-3">
+                <div className="ts-stat-pill text-center">
+                  <div className="text-[11px] ts-muted-text">মোট বাকি</div>
+                  <div className="font-mono-code font-bold text-xl ts-accent-text">{bnNum(totalQaza)} ওয়াক্ত</div>
+                </div>
+                <div className="ts-stat-pill text-center">
+                  <div className="text-[11px] ts-muted-text">আদায় হয়েছে (লগ)</div>
+                  <div className="font-mono-code font-bold text-xl">{bnNum(q.paidTotal)}</div>
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <div className="flex justify-between text-xs"><span>অগ্রগতি</span><span className="font-mono-code">{bnNum(pct)}%</span></div>
+              <div className="ts-progress"><div className="ts-progress-fill" style={{ width: `${pct}%` }} /></div>
+              <p className="text-xs ts-muted-text">
+                {totalQaza === 0
+                  ? 'আলহামদুলিল্লাহ, এখন কোনো কাযা বাকি নেই।'
+                  : pace.days
+                  ? `${pace.basis === 'recent' ? `গত ১৪ দিনের গড় (দিনে ${pace.perDay.toLocaleString('bn-BD', { maximumFractionDigits: 1 })} ওয়াক্ত)` : `দৈনিক লক্ষ্য (${bnNum(q.goal)} ওয়াক্ত)`} ধরলে আনুমানিক ${bnNum(pace.days)} দিন, অর্থাৎ ${finishDate} নাগাদ।`
+                  : ''}
               </p>
             </div>
-            <div className="flex items-center gap-3">
-              <div className="ts-stat-pill text-center">
-                <div className="text-[11px] ts-muted-text">মোট বাকি কাযা</div>
-                <div className="font-mono-code font-bold text-xl ts-accent-text">{totalQaza} ওয়াক্ত</div>
-              </div>
-              <div className="ts-stat-pill text-center">
-                <div className="text-[11px] ts-muted-text">দৈনিক লক্ষ্য ({qazaDailyGoal} ওয়াক্ত)</div>
-                <div className="font-mono-code font-bold text-xl">{estDays} দিন</div>
+
+            <div>
+              <div className="text-xs font-semibold mb-1.5">গত ৩০ দিনের আদায়</div>
+              <div className="flex items-end gap-[3px] h-16" role="img" aria-label="গত ৩০ দিনের কাযা আদায়ের বার-গ্রাফ">
+                {series.map((d) => (
+                  <div key={d.date} title={`${d.date}: ${d.paid} ওয়াক্ত`} className="flex-1 flex items-end h-full">
+                    <div className={`w-full rounded-sm ${d.paid ? 'bg-[#0E5A45]' : 'bg-[#D2DDD8]/60'}`} style={{ height: d.paid ? `${Math.max(12, (d.paid / maxPaid) * 100)}%` : '4%' }} />
+                  </div>
+                ))}
               </div>
             </div>
           </div>
 
+          {waitingImport > 0 && (
+            <div className="ts-bento-card ts-card-gold-left p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+              <div className="space-y-0.5">
+                <div className="font-semibold">নামাজ-ছকে “কাযা” বা “মিস” চিহ্নিত {bnNum(waitingImport)} ওয়াক্ত এখনো কাযা তালিকায় নেই।</div>
+                <div className="ts-muted-text">যোগ করলে সংশ্লিষ্ট ওয়াক্তের সংখ্যা বাড়বে। একই ওয়াক্ত দ্বিতীয়বার যোগ হবে না। যোগের পর ছকে অবস্থা বদলালে সংখ্যা নিজে বদলাবে না; ভুল হলে নিচে ম্যানুয়ালি ঠিক করুন।</div>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  const r = importFromTracker(q, prayers);
+                  qaza.update(() => r.state);
+                  onNotify(`${bnNum(r.added)} ওয়াক্ত কাযা তালিকায় যোগ হয়েছে।`);
+                }}
+                className="px-4 py-2 rounded-xl bg-[#0E5A45] text-white font-semibold"
+              >তালিকায় যোগ করুন</button>
+            </div>
+          )}
+
           <div className="ts-bento-card p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
-            <span className="font-semibold">প্রতিদিন অতিরিক্ত কত ওয়াক্ত কাযা আদায় করতে চান?</span>
+            <span className="font-semibold">প্রতিদিন অতিরিক্ত কত ওয়াক্ত কাযা আদায় করতে চান?</span>
             <div className="flex items-center gap-2">
-              {[1, 2, 3, 5].map((g) => (
+              {GOALS.map((g) => (
                 <button
                   key={g}
                   type="button"
-                  onClick={() => {
-                    setQazaDailyGoal(g);
-                    localStorage.setItem('taskeen_qaza_goal_v1', String(g));
-                  }}
-                  className={`px-3 py-1.5 rounded-xl font-semibold ${
-                    qazaDailyGoal === g ? 'bg-[#0E5A45] text-white' : 'ts-subsurface'
-                  }`}
-                >
-                  দৈনিক {g} ওয়াক্ত
-                </button>
+                  onClick={() => qaza.update((s) => ({ ...s, goal: g }))}
+                  className={`px-3 py-1.5 rounded-xl font-semibold ${q.goal === g ? 'bg-[#0E5A45] text-white' : 'ts-subsurface'}`}
+                >দৈনিক {bnNum(g)} ওয়াক্ত</button>
               ))}
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {(
-              [
-                ['fajr', 'ফজর'],
-                ['dhuhr', 'যোহর'],
-                ['asr', 'আসর'],
-                ['maghrib', 'মাগরিব'],
-                ['isha', 'ইশা'],
-                ['witr', 'বিতর'],
-              ] as [QazaKey, string][]
-            ).map(([k, label]) => (
-              <div key={k} className="ts-bento-card p-5 space-y-4">
-                <div className="flex items-center justify-between">
-                  <h3 className="font-serif-bn font-bold text-lg">{label}</h3>
-                  <span className="font-mono-code text-2xl font-bold ts-accent-text">{qazaCounts[k]}</span>
+            {QAZA_KEYS.map((k) => {
+              const label = QAZA_LABEL_BN[k];
+              return (
+                <div key={k} className="ts-bento-card p-5 space-y-4">
+                  <div className="flex items-center justify-between">
+                    <h3 className="font-serif-bn font-bold text-lg">{label}</h3>
+                    <span className="font-mono-code text-2xl font-bold ts-accent-text">{bnNum(q.counts[k])}</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      disabled={q.counts[k] <= 0}
+                      onClick={() => {
+                        qaza.update((s) => payOne(s, k, getLocalDateKey()));
+                        onNotify(`মাশাআল্লাহ! ১ ওয়াক্ত ${label} কাযা আদায় হয়েছে।`);
+                      }}
+                      className="flex-1 py-2 rounded-xl bg-[#0E5A45] text-white text-xs font-semibold flex items-center justify-center gap-1 disabled:opacity-40"
+                    ><CheckCircle2 className="w-3.5 h-3.5" /> ১ ওয়াক্ত আদায় ✓</button>
+                    <button type="button" onClick={() => qaza.update((s) => adjust(s, k, 1))} className="p-2 rounded-xl border border-[#D2DDD8] hover:bg-[#0E5A45]/10" title="১ যোগ করুন (লগে নয়)" aria-label={`${label} ১ যোগ করুন`}><Plus className="w-4 h-4" /></button>
+                    <button type="button" onClick={() => qaza.update((s) => adjust(s, k, -1))} className="p-2 rounded-xl border border-[#D2DDD8] hover:bg-[#0E5A45]/10" title="১ কমান (লগে নয়)" aria-label={`${label} ১ কমান`}><Minus className="w-4 h-4" /></button>
+                  </div>
+                  <div className="flex items-center justify-between text-xs pt-2 border-t border-[#D2DDD8]/50">
+                    <span className="ts-muted-text">সরাসরি সংখ্যা সেট করুন:</span>
+                    <input
+                      type="number"
+                      min={0}
+                      value={q.counts[k]}
+                      onChange={(e) => qaza.update((s) => adjust(s, k, Math.max(0, Number(e.target.value) || 0) - s.counts[k]))}
+                      className="w-20 px-2 py-1 rounded-lg border border-[#D2DDD8] bg-transparent font-mono-code text-right"
+                    />
+                  </div>
                 </div>
-
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    disabled={qazaCounts[k] <= 0}
-                    onClick={() => {
-                      const next = { ...qazaCounts, [k]: Math.max(0, qazaCounts[k] - 1) };
-                      updateQaza(next);
-                      onNotify(`মাশাআল্লাহ! ১ ওয়াক্ত ${label} কাযা আদায় হয়েছে।`);
-                    }}
-                    className="flex-1 py-2 rounded-xl bg-[#0E5A45] text-white text-xs font-semibold flex items-center justify-center gap-1 disabled:opacity-40"
-                  >
-                    <CheckCircle2 className="w-3.5 h-3.5" /> ১ ওয়াক্ত আদায় ✓
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => updateQaza({ ...qazaCounts, [k]: qazaCounts[k] + 1 })}
-                    className="p-2 rounded-xl border border-[#D2DDD8] hover:bg-[#0E5A45]/10"
-                    title="১ যোগ করুন"
-                  >
-                    <Plus className="w-4 h-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => updateQaza({ ...qazaCounts, [k]: Math.max(0, qazaCounts[k] - 1) })}
-                    className="p-2 rounded-xl border border-[#D2DDD8] hover:bg-[#0E5A45]/10"
-                    title="১ কমান"
-                  >
-                    <Minus className="w-4 h-4" />
-                  </button>
-                </div>
-
-                <div className="flex items-center justify-between text-xs pt-2 border-t border-[#D2DDD8]/50">
-                  <span className="ts-muted-text">সরাসরি সংখ্যা সেট করুন:</span>
-                  <input
-                    type="number"
-                    min={0}
-                    value={qazaCounts[k]}
-                    onChange={(e) => updateQaza({ ...qazaCounts, [k]: Math.max(0, Number(e.target.value) || 0) })}
-                    className="w-20 px-2 py-1 rounded-lg border border-[#D2DDD8] bg-transparent font-mono-code text-right"
-                  />
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       )}

@@ -78,10 +78,17 @@ export function useAmalifyState() {
       return { ...prev, [todayKey]: { ...curDay, [prayer]: nextStatus } };
     });
   };
+  /** Set one prayer's status on any date (used by the monthly grid to fix past days). */
+  const setPrayerStatus = (dateKey: string, prayer: PrayerName, status: PrayerStatus) => {
+    setPrayers((prev) => {
+      const cur: PrayerDay = prev[dateKey] || { fajr: 'pending', dhuhr: 'pending', asr: 'pending', maghrib: 'pending', isha: 'pending' };
+      return { ...prev, [dateKey]: { ...cur, [prayer]: status } };
+    });
+  };
   return {
     quranState, setQuranState, todos, setTodos, fastingDays, setFastingDays, prayers, setPrayers,
     muhasabahEntries, setMuhasabahEntries, niyyahGoals, setNiyyahGoals, sadaqahList, setSadaqahList,
-    zakatWealth, setZakatWealth, wasiyyah, setWasiyyah, cyclePrayer,
+    zakatWealth, setZakatWealth, wasiyyah, setWasiyyah, cyclePrayer, setPrayerStatus,
   };
 }
 
