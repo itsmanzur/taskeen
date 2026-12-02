@@ -1,4 +1,4 @@
-import { Brain, CalendarCheck, CalendarDays, Coins, LifeBuoy, MoonStar, ListChecks, BarChart3, BookMarked, BookOpen, Compass, Home, Info, NotebookPen, Settings, Sparkles, Timer, Wallet, BookHeart, Users } from 'lucide-react';
+import { Brain, CalendarCheck, CalendarDays, Coins, LifeBuoy, MoonStar, ListChecks, BarChart3, BookMarked, BookOpen, Compass, Home, Info, NotebookPen, Settings, Sparkles, Timer, Wallet, BookHeart, Users, HeartPulse } from 'lucide-react';
 import { NavItem } from './AppSidebar';
 
 export const NAV_ITEMS: NavItem[] = [
@@ -9,6 +9,7 @@ export const NAV_ITEMS: NavItem[] = [
   { id: 'ledger', label: 'আয়-ব্যয় খাতা', icon: <Wallet className="w-4 h-4" /> },
   { id: 'journal', label: 'ডায়েরি', icon: <BookHeart className="w-4 h-4" /> },
   { id: 'household', label: 'পরিবার ও ঘর', icon: <Users className="w-4 h-4" /> },
+  { id: 'health', label: 'স্বাস্থ্য-অভ্যাস', icon: <HeartPulse className="w-4 h-4" /> },
   { id: 'library', label: 'দোয়া ও তাহকীক', icon: <BookOpen className="w-4 h-4" /> },
   { id: 'quran', label: 'কুরআন ও খতম', icon: <BookMarked className="w-4 h-4" /> },
   { id: 'salah', label: 'নামাজ ও কিবলা', icon: <Compass className="w-4 h-4" /> },
