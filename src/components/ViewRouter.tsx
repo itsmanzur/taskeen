@@ -18,6 +18,8 @@ import { CalendarEventsApi } from '../hooks/useCalendarEvents';
 import { QazaApi } from '../hooks/useQaza';
 import ZakatView from './ZakatView';
 import LedgerView from './LedgerView';
+import JournalView from './JournalView';
+import { JournalApi } from '../hooks/useJournal';
 import { LedgerApi } from '../hooks/useLedger';
 import { ZakatApi } from '../hooks/useZakat';
 import MuhasabahNiyyahView from './MuhasabahNiyyahView';
@@ -68,6 +70,7 @@ export interface ViewRouterProps {
   qaza: QazaApi;
   zakat: ZakatApi;
   ledger: LedgerApi;
+  journal: JournalApi;
   todayDua: TodayDuaApi;
   onOpenFocus: () => void;
   onOpenPoster: (title: string, items: TaskeenItem[]) => void;
@@ -103,7 +106,7 @@ export interface ViewRouterProps {
 export default function ViewRouter(props: ViewRouterProps) {
   const {
     activeView, setActiveView, darkMode, theme, changeTheme, uiPrefs, updateUiPrefs, notify, items,
-    library, reading, amal, notesApi, favorites, setFavorites, review, peer, duaLists, ramadan, srs, srsReminder, calendar, qaza, zakat, ledger, globalShortcuts, todayDua, onOpenFocus, onOpenPoster, corrections, exportReview,
+    library, reading, amal, notesApi, favorites, setFavorites, review, peer, duaLists, ramadan, srs, srsReminder, calendar, qaza, zakat, ledger, journal, globalShortcuts, todayDua, onOpenFocus, onOpenPoster, corrections, exportReview,
     tadabburNotes, setTadabburNotes, setCounts, dailyDone, setDailyDone, reminders, setReminders,
     target, setTarget, currentCount, totalCount, incrementTasbih, audio, privacyBlur, setPrivacyBlur,
     hasPin, nativeDbHash, nativeDbVerified, exportJson, onSelectItem, onOpenShare, onOpenPin,
@@ -175,6 +178,8 @@ export default function ViewRouter(props: ViewRouterProps) {
             onNavigate={(v) => setActiveView(v)}
           />
         )}
+
+        {activeView === 'journal' && <JournalView journal={journal} notify={notify} />}
 
         {activeView === 'ledger' && <LedgerView ledger={ledger} notify={notify} />}
 
