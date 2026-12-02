@@ -32,6 +32,7 @@ import { useQaza } from './hooks/useQaza';
 import { useZakat } from './hooks/useZakat';
 import { useLedger } from './hooks/useLedger';
 import { useJournal } from './hooks/useJournal';
+import { useHousehold } from './hooks/useHousehold';
 import { useTasbihHistory } from './hooks/useTasbihHistory';
 import { useGlobalShortcuts } from './hooks/useGlobalShortcuts';
 import { useTodayDua } from './hooks/useTodayDua';
@@ -178,6 +179,7 @@ export default function App() {
   const zakat = useZakat();
   const ledger = useLedger();
   const journal = useJournal();
+  const household = useHousehold();
   const autoBackup = useAutoBackup(notify, isLocked);
   const audio = useAudioPlayer(selectedItem, notify);
 
@@ -346,7 +348,7 @@ export default function App() {
 
         <div className="flex-1 overflow-y-auto ts-scroll-area flex flex-col">
         <ViewRouter
-          {...{ activeView, setActiveView, darkMode, theme, changeTheme, uiPrefs, updateUiPrefs, notify, items: displayItems, library, reading, amal, notesApi, favorites, setFavorites, review, peer, duaLists, ramadan, srs, srsReminder, calendar, qaza, zakat, ledger, journal, globalShortcuts, todayDua, onOpenFocus: () => setFocusOpen(true), onOpenPoster: (title: string, its: TaskeenItem[]) => setPosterJob({ title, items: its }), corrections, exportReview, tadabburNotes, setTadabburNotes, setCounts, dailyDone, setDailyDone, reminders, setReminders, target, setTarget, currentCount, totalCount, incrementTasbih, audio, privacyBlur, setPrivacyBlur, nativeDbHash, nativeDbVerified, exportJson }}
+          {...{ activeView, setActiveView, darkMode, theme, changeTheme, uiPrefs, updateUiPrefs, notify, items: displayItems, library, reading, amal, notesApi, favorites, setFavorites, review, peer, duaLists, ramadan, srs, srsReminder, calendar, qaza, zakat, ledger, journal, household, globalShortcuts, todayDua, onOpenFocus: () => setFocusOpen(true), onOpenPoster: (title: string, its: TaskeenItem[]) => setPosterJob({ title, items: its }), corrections, exportReview, tadabburNotes, setTadabburNotes, setCounts, dailyDone, setDailyDone, reminders, setReminders, target, setTarget, currentCount, totalCount, incrementTasbih, audio, privacyBlur, setPrivacyBlur, nativeDbHash, nativeDbVerified, exportJson }}
           hasPin={Boolean(appPin)}
           onSelectItem={(it) => {
             audio.stop();
