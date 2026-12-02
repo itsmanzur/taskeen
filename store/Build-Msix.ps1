@@ -67,7 +67,7 @@ if (Test-Path $msix) { Remove-Item $msix -Force }
 if ($LASTEXITCODE -ne 0) { throw "makeappx failed ($LASTEXITCODE)" }
 
 if ($cfg.identityName -eq 'Taskeen.Local') {
-  Write-Warning "store-config.json এখনো লোকাল ডিফল্টে আছে — এই প্যাকেজ Store-এ জমা দেওয়া যাবে না।"
+  Write-Warning "store-config.json still has local defaults - this package cannot be submitted to the Store."
 }
 
 # --- optional local-test signing ---
@@ -81,11 +81,11 @@ if ($SelfSign) {
   & $signtool sign /fd SHA256 /sha1 $cert.Thumbprint $msix
   if ($LASTEXITCODE -ne 0) { throw "signtool failed ($LASTEXITCODE)" }
   Write-Host ""
-  Write-Host "টেস্ট ইনস্টল (একবার Admin PowerShell-এ):"
+  Write-Host "Test install (run in an ADMIN PowerShell):"
   Write-Host "  Import-Certificate -FilePath '$cer' -CertStoreLocation Cert:\LocalMachine\TrustedPeople"
   Write-Host "  Add-AppxPackage '$msix'"
-  Write-Host "(টেস্ট শেষে: Get-AppxPackage $($cfg.identityName) | Remove-AppxPackage)"
+  Write-Host "(To uninstall after testing: Get-AppxPackage $($cfg.identityName) | Remove-AppxPackage)"
 }
 
 Write-Host ""
-Write-Host "তৈরি হয়েছে: $msix"
+Write-Host "Created: $msix"
