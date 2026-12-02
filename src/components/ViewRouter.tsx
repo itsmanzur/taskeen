@@ -13,6 +13,8 @@ import { Dispatch, SetStateAction } from 'react';
 import { ReminderSettings, TaskeenItem } from '../types';
 import DashboardView from './DashboardView';
 import MyDayView from './MyDayView';
+import CalendarView from './CalendarView';
+import { CalendarEventsApi } from '../hooks/useCalendarEvents';
 import MuhasabahNiyyahView from './MuhasabahNiyyahView';
 import ToolsView from './ToolsView';
 import TodoQiblaReportsView from './TodoQiblaReportsView';
@@ -57,6 +59,7 @@ export interface ViewRouterProps {
   globalShortcuts: GlobalShortcutsApi;
   srs: SrsApi;
   srsReminder: SrsReminderApi;
+  calendar: CalendarEventsApi;
   todayDua: TodayDuaApi;
   onOpenFocus: () => void;
   onOpenPoster: (title: string, items: TaskeenItem[]) => void;
@@ -92,7 +95,7 @@ export interface ViewRouterProps {
 export default function ViewRouter(props: ViewRouterProps) {
   const {
     activeView, setActiveView, darkMode, theme, changeTheme, uiPrefs, updateUiPrefs, notify, items,
-    library, reading, amal, notesApi, favorites, setFavorites, review, peer, duaLists, ramadan, srs, srsReminder, globalShortcuts, todayDua, onOpenFocus, onOpenPoster, corrections, exportReview,
+    library, reading, amal, notesApi, favorites, setFavorites, review, peer, duaLists, ramadan, srs, srsReminder, calendar, globalShortcuts, todayDua, onOpenFocus, onOpenPoster, corrections, exportReview,
     tadabburNotes, setTadabburNotes, setCounts, dailyDone, setDailyDone, reminders, setReminders,
     target, setTarget, currentCount, totalCount, incrementTasbih, audio, privacyBlur, setPrivacyBlur,
     hasPin, nativeDbHash, nativeDbVerified, exportJson, onSelectItem, onOpenShare, onOpenPin,
@@ -164,6 +167,8 @@ export default function ViewRouter(props: ViewRouterProps) {
             onNavigate={(v) => setActiveView(v)}
           />
         )}
+
+        {activeView === 'calendar' && <CalendarView api={calendar} notify={notify} />}
 
         {activeView === 'quran' && (
           <QuranView

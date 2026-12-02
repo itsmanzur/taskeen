@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { invoke } from '@tauri-apps/api/core';
-import { CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, Clock, Compass, History, MapPin, Minus, Plus } from 'lucide-react';
-import { getHijriDate, getHijriOffset, HIJRI_MONTHS_BN, setHijriOffset } from '../lib/hijri';
+import { CheckCircle2, Clock, Compass, History, MapPin, Minus, Plus } from 'lucide-react';
+import { getHijriOffset, setHijriOffset } from '../lib/hijri';
 import { PrayerDay, PrayerName, PrayerStatus, PrayerTimes } from './DashboardView';
 import { getLocalDateKey } from '../lib/date';
 import {
@@ -123,7 +123,7 @@ export default function SalahQiblaView({
     return weeks;
   }, [prayers]);
 
-  const [subTab, setSubTab] = useState<'today' | 'qaza' | 'calendar'>('today');
+  const [subTab, setSubTab] = useState<'today' | 'qaza'>('today');
 
   // Qaza Manager State
   type QazaKey = 'fajr' | 'dhuhr' | 'asr' | 'maghrib' | 'isha' | 'witr';
@@ -146,77 +146,6 @@ export default function SalahQiblaView({
     } catch {}
   };
 
-  // Monthly Hijri + Bangla + Gregorian Calendar State
-  const [calCursor, setCalCursor] = useState<Date>(() => {
-    const now = new Date();
-    return new Date(now.getFullYear(), now.getMonth(), 1);
-  });
-
-  const calendarCells = useMemo(() => {
-    const year = calCursor.getFullYear();
-    const month = calCursor.getMonth();
-    const firstDow = new Date(year, month, 1).getDay(); // 0=Sun
-    const daysInMonth = new Date(year, month + 1, 0).getDate();
-    const todayStr = getLocalDateKey();
-
-    const cells: ({
-      date: Date;
-      dayNum: number;
-      isToday: boolean;
-      hijriDay: number;
-      hijriMonth: number;
-      hijriLabel: string;
-      bnDate: string;
-      tags: { label: string; tone: 'gold' | 'green' | 'blue' }[];
-    } | null)[] = [];
-
-    for (let i = 0; i < firstDow; i++) cells.push(null);
-
-    for (let d = 1; d <= daysInMonth; d++) {
-      const date = new Date(year, month, d);
-      const iso = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-      let hijriDay = 0;
-      let hijriMonth = 0;
-      let hijriLabel = '';
-      const hj = getHijriDate(date);
-      if (hj) {
-        hijriDay = hj.day;
-        hijriMonth = hj.month;
-        hijriLabel = `${hj.day.toLocaleString('bn-BD')} ${HIJRI_MONTHS_BN[hj.month - 1]}`;
-      }
-
-      let bnDate = '';
-      try {
-        bnDate = new Intl.DateTimeFormat('bn-BD', { day: 'numeric' }).format(date);
-      } catch {
-        bnDate = String(d);
-      }
-
-      const tags: { label: string; tone: 'gold' | 'green' | 'blue' }[] = [];
-      const dow = date.getDay();
-      if (hijriMonth === 9) tags.push({ label: 'রমজান', tone: 'gold' });
-      if (hijriMonth === 1 && hijriDay === 10) tags.push({ label: 'আশুরা', tone: 'gold' });
-      if (hijriMonth === 8 && hijriDay === 15) tags.push({ label: '১৫ শাবান', tone: 'blue' });
-      if (hijriMonth === 10 && hijriDay === 1) tags.push({ label: 'ঈদুল ফিতর', tone: 'gold' });
-      if (hijriMonth === 12 && hijriDay === 9) tags.push({ label: 'আরাফা', tone: 'gold' });
-      if (hijriMonth === 12 && hijriDay === 10) tags.push({ label: 'ঈদুল আযহা', tone: 'gold' });
-      if (hijriDay === 13 || hijriDay === 14 || hijriDay === 15) tags.push({ label: 'আইয়ামে বীজ', tone: 'blue' });
-      if (dow === 1 || dow === 4) tags.push({ label: dow === 1 ? 'সোম রোজা' : 'বৃহঃ রোজা', tone: 'green' });
-
-      cells.push({
-        date,
-        dayNum: d,
-        isToday: iso === todayStr,
-        hijriDay,
-        hijriMonth,
-        hijriLabel,
-        bnDate,
-        tags,
-      });
-    }
-    return cells;
-  }, [calCursor]);
-
   const totalQaza = Object.values(qazaCounts).reduce((a, b) => a + b, 0);
   const estDays = qazaDailyGoal > 0 ? Math.ceil(totalQaza / qazaDailyGoal) : 0;
 
@@ -229,7 +158,6 @@ export default function SalahQiblaView({
         {[
           { id: 'today', label: 'আজকের নামাজ ও কিবলা', icon: <Compass className="w-4 h-4" /> },
           { id: 'qaza', label: `কাযা নামাজ ম্যানেজার (${totalQaza})`, icon: <History className="w-4 h-4" /> },
-          { id: 'calendar', label: 'মাসিক হিজরি ও রোজা ক্যালেন্ডার', icon: <CalendarDays className="w-4 h-4" /> },
         ].map((t) => (
           <button
             key={t.id}
@@ -346,83 +274,6 @@ export default function SalahQiblaView({
                 </div>
               </div>
             ))}
-          </div>
-        </div>
-      )}
-
-      {subTab === 'calendar' && (
-        <div className="ts-bento-card p-5 space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 className="font-serif-bn font-bold text-xl">মাসিক হিজরি ও বাংলা-ইংরেজি ক্যালেন্ডার (অফলাইন)</h2>
-              <p className="text-xs ts-muted-text">
-                আইয়ামে বীজ (১৩-১৫ হিজরি), সোমবার-বৃহস্পতিবার সুন্নাহ রোজা, রমজান, আশুরা ও ঈদ হাইলাইট করা আছে
-              </p>
-            </div>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setCalCursor(new Date(calCursor.getFullYear(), calCursor.getMonth() - 1, 1))}
-                className="p-2 rounded-xl border border-[#D2DDD8] hover:bg-[#0E5A45]/10"
-              >
-                <ChevronLeft className="w-4 h-4" />
-              </button>
-              <span className="px-3 py-1.5 rounded-xl ts-subsurface text-xs font-bold min-w-[160px] text-center">
-                {calCursor.toLocaleDateString('bn-BD', { month: 'long', year: 'numeric' })}
-              </span>
-              <button
-                type="button"
-                onClick={() => setCalCursor(new Date(calCursor.getFullYear(), calCursor.getMonth() + 1, 1))}
-                className="p-2 rounded-xl border border-[#D2DDD8] hover:bg-[#0E5A45]/10"
-              >
-                <ChevronRight className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-7 gap-2 text-center text-xs font-bold ts-muted-text">
-            {['রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহঃ', 'শুক্র', 'শনি'].map((d) => (
-              <div key={d} className="py-1">{d}</div>
-            ))}
-          </div>
-
-          <div className="grid grid-cols-7 gap-2">
-            {calendarCells.map((cell, idx) =>
-              cell ? (
-                <div
-                  key={idx}
-                  className={`min-h-[86px] p-2 rounded-xl border flex flex-col justify-between transition ${
-                    cell.isToday
-                      ? 'border-[#0E5A45] ring-2 ring-[#0E5A45]/30 ts-accent-soft'
-                      : 'border-[#D2DDD8]/70 ts-subsurface'
-                  }`}
-                >
-                  <div className="flex items-start justify-between gap-1">
-                    <span className="font-mono-code font-bold text-sm">{cell.dayNum}</span>
-                    <span className="text-[10px] ts-muted-text font-medium">{cell.bnDate}</span>
-                  </div>
-                  <div className="text-[10px] font-semibold ts-accent-text truncate">{cell.hijriLabel}</div>
-                  <div className="flex flex-wrap gap-1 mt-1">
-                    {cell.tags.slice(0, 2).map((tg) => (
-                      <span
-                        key={tg.label}
-                        className={`text-[9px] px-1.5 py-0.5 rounded font-semibold ${
-                          tg.tone === 'gold'
-                            ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300'
-                            : tg.tone === 'blue'
-                            ? 'bg-sky-500/20 text-sky-700 dark:text-sky-300'
-                            : 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
-                        }`}
-                      >
-                        {tg.label}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              ) : (
-                <div key={idx} />
-              )
-            )}
           </div>
         </div>
       )}
