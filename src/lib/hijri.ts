@@ -72,7 +72,7 @@ export interface IslamicEvent { name: string; daysLeft: number; hijri: string }
 
 const EVENTS: { m: number; d: number; name: string }[] = [
   { m: 1, d: 10, name: 'আশুরা (১০ মুহাররম)' },
-  { m: 8, d: 15, name: 'শবে বরাত (১৫ শাবান)' },
+  { m: 8, d: 15, name: '১৫ শাবান (বাংলাদেশে শবে বরাত নামে পরিচিত)' },
   { m: 9, d: 1, name: 'রমজানুল মুবারক শুরু' },
   { m: 9, d: 27, name: 'লাইলাতুল কদর (সম্ভাব্য ২৭ রমজান)' },
   { m: 10, d: 1, name: 'ঈদুল ফিতর' },

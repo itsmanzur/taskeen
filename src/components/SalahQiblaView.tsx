@@ -196,7 +196,7 @@ export default function SalahQiblaView({
       const dow = date.getDay();
       if (hijriMonth === 9) tags.push({ label: 'রমজান', tone: 'gold' });
       if (hijriMonth === 1 && hijriDay === 10) tags.push({ label: 'আশুরা', tone: 'gold' });
-      if (hijriMonth === 8 && hijriDay === 15) tags.push({ label: 'শবে বরাত', tone: 'blue' });
+      if (hijriMonth === 8 && hijriDay === 15) tags.push({ label: '১৫ শাবান', tone: 'blue' });
       if (hijriMonth === 10 && hijriDay === 1) tags.push({ label: 'ঈদুল ফিতর', tone: 'gold' });
       if (hijriMonth === 12 && hijriDay === 9) tags.push({ label: 'আরাফা', tone: 'gold' });
       if (hijriMonth === 12 && hijriDay === 10) tags.push({ label: 'ঈদুল আযহা', tone: 'gold' });
@@ -625,7 +625,7 @@ export default function SalahQiblaView({
               <option value={2}>২ দিন এগিয়ে</option>
             </select>
             <span className="block text-[10px] opacity-65">
-              নোট: তারিখ আনুমানিক। বাংলাদেশে চাঁদ দেখা কমিটির ঘোষণা অনুযায়ী রমজান, ঈদ ও শবে বরাত নির্ধারিত হয়, তাই ঘোষণার পর এখান থেকে ঠিক করে নিন।
+              নোট: তারিখ আনুমানিক। বাংলাদেশে চাঁদ দেখা কমিটির ঘোষণা অনুযায়ী রমজান, ঈদ ও ১৫ শাবান নির্ধারিত হয়, তাই ঘোষণার পর এখান থেকে ঠিক করে নিন।
             </span>
           </label>
           <button
