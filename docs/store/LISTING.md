@@ -54,7 +54,7 @@ dua, durood, istighfar, tasbih, ramadan, hijri, islamic
 Lifestyle (বিকল্প: Books & reference)
 
 ## Support / website / contact
-GitHub: https://github.com/itsmanzur/taskeen  ·  Email: [YOUR-EMAIL-HERE]
+GitHub: https://github.com/itsmanzur/taskeen  ·  Email: itsmanzur@gmail.com
 
 ## Age rating (IARC) — প্রশ্নের উত্তর সম্ভাব্য
 সহিংসতা/যৌনতা/ভাষা/জুয়া/ইউজার-জেনারেটেড কনটেন্ট/অনলাইন শেয়ারিং: সব "না"। ইন্টারনেট ব্যবহার: হ্যাঁ (শুধু ঐচ্ছিক সূত্র-যাচাই ও সিঙ্ক)। ফলাফল সাধারণত "সবার জন্য"। শেষে নিজে প্রশ্নগুলো পড়ে নিশ্চিত করুন।

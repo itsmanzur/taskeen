@@ -1,8 +1,7 @@
 # Taskeen — Privacy Policy / গোপনীয়তা নীতি
 
-*Last updated: 2026-12-01 · Contact: **[YOUR-EMAIL-HERE]***
+*Last updated: 2026-12-01 · Contact: **itsmanzur@gmail.com***
 
-> প্রকাশের আগে `[YOUR-EMAIL-HERE]` বদলান এবং এই পাতাটি একটি পাবলিক URL-এ (যেমন GitHub Pages) রাখুন। সেই URL-ই Partner Center-এর "Privacy policy URL" ঘরে যাবে।
 
 ## English
 
@@ -23,7 +22,7 @@
 - To delete your data: use the in-app reset/export tools, or uninstall the app (and delete its folder under `%LOCALAPPDATA%`). Remove any cloud backup from the server you configured.
 - If this policy changes, the updated version will be published at this address.
 
-Contact: [YOUR-EMAIL-HERE]
+Contact: itsmanzur@gmail.com
 
 ## বাংলা
 
@@ -44,4 +43,4 @@ Contact: [YOUR-EMAIL-HERE]
 - তথ্য মুছতে: অ্যাপের রিসেট/এক্সপোর্ট টুল ব্যবহার করুন, অথবা অ্যাপ আনইনস্টল করুন (সাথে `%LOCALAPPDATA%`-এর ফোল্ডারটি মুছুন)। নিজের সার্ভারে রাখা ক্লাউড ব্যাকআপ সেখান থেকেই মুছুন।
 - নীতি বদলালে হালনাগাদ সংস্করণ এই ঠিকানাতেই প্রকাশিত হবে।
 
-যোগাযোগ: [YOUR-EMAIL-HERE]
+যোগাযোগ: itsmanzur@gmail.com
