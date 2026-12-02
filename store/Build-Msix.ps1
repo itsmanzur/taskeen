@@ -73,6 +73,10 @@ if ($cfg.identityName -eq 'Taskeen.Local') {
 # --- optional local-test signing ---
 if ($SelfSign) {
   $signtool = Find-SdkTool 'signtool.exe'
+  # keep the unsigned Store package untouched; sign a separate *_test copy
+  $testMsix = Join-Path $out "Taskeen_${version}_x64_test.msix"
+  Copy-Item $msix $testMsix -Force
+  $msix = $testMsix
   $cert = New-SelfSignedCertificate -Type Custom -Subject $cfg.publisher -KeyUsage DigitalSignature `
           -FriendlyName 'Taskeen local test' -CertStoreLocation 'Cert:\CurrentUser\My' `
           -TextExtension @('2.5.29.37={text}1.3.6.1.5.5.7.3.3','2.5.29.19={text}')
