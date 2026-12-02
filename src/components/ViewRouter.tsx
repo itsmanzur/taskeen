@@ -12,6 +12,7 @@ import { RamadanStateApi } from '../hooks/useRamadanState';
 import { Dispatch, SetStateAction } from 'react';
 import { ReminderSettings, TaskeenItem } from '../types';
 import DashboardView from './DashboardView';
+import MyDayView from './MyDayView';
 import MuhasabahNiyyahView from './MuhasabahNiyyahView';
 import ToolsView from './ToolsView';
 import TodoQiblaReportsView from './TodoQiblaReportsView';
@@ -137,6 +138,30 @@ export default function ViewRouter(props: ViewRouterProps) {
             onOpenTodayDua={(it) => { onSelectItem(it); setActiveView('library'); }}
             onNavigate={(v) => setActiveView(v)}
             widgets={{ ...DEFAULT_DASHBOARD_WIDGETS, ...(uiPrefs.dashboardWidgets || {}) }}
+          />
+        )}
+
+        {activeView === 'myday' && (
+          <MyDayView
+            prayers={prayers}
+            onCyclePrayer={cyclePrayer}
+            dailyAmalList={DAILY_AMAL_LIST}
+            dailyDone={dailyDone}
+            onToggleDaily={(id, checked) => setDailyDone((p) => ({ ...p, [id]: checked }))}
+            todos={todos}
+            onToggleTodo={(id) =>
+              setTodos((prev) => prev.map((t) => (t.id === id ? { ...t, completed: !t.completed } : t)))
+            }
+            srs={srs}
+            muhasabahEntries={muhasabahEntries}
+            fastingDays={fastingDays}
+            onToggleFasting={() => {
+              const todayKey = getLocalDateKey();
+              setFastingDays((p) => ({ ...p, [todayKey]: !p[todayKey] }));
+            }}
+            todayDua={todayDua.dua}
+            onOpenTodayDua={(it) => { onSelectItem(it); setActiveView('library'); }}
+            onNavigate={(v) => setActiveView(v)}
           />
         )}
 
