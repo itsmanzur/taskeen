@@ -167,6 +167,7 @@ export default function ToolsView({
             <span>প্রদেয় যাকাত (২.৫%):</span>
             <span className="font-mono-code text-base">৳ {zakatDue.toLocaleString('en-US')}</span>
           </div>
+          <p className="text-[10px] opacity-80 font-normal">এটি নিসাব যাচাই ছাড়া দ্রুত আন্দাজ। নিসাব, সোনা-রুপা ও ঋণসহ পূর্ণ হিসাবের জন্য মেনুর “যাকাত ও সদকা” পেজ দেখুন।</p>
         </div>
 
         <form

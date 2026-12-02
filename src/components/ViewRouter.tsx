@@ -16,6 +16,8 @@ import MyDayView from './MyDayView';
 import CalendarView from './CalendarView';
 import { CalendarEventsApi } from '../hooks/useCalendarEvents';
 import { QazaApi } from '../hooks/useQaza';
+import ZakatView from './ZakatView';
+import { ZakatApi } from '../hooks/useZakat';
 import MuhasabahNiyyahView from './MuhasabahNiyyahView';
 import ToolsView from './ToolsView';
 import TodoQiblaReportsView from './TodoQiblaReportsView';
@@ -62,6 +64,7 @@ export interface ViewRouterProps {
   srsReminder: SrsReminderApi;
   calendar: CalendarEventsApi;
   qaza: QazaApi;
+  zakat: ZakatApi;
   todayDua: TodayDuaApi;
   onOpenFocus: () => void;
   onOpenPoster: (title: string, items: TaskeenItem[]) => void;
@@ -97,7 +100,7 @@ export interface ViewRouterProps {
 export default function ViewRouter(props: ViewRouterProps) {
   const {
     activeView, setActiveView, darkMode, theme, changeTheme, uiPrefs, updateUiPrefs, notify, items,
-    library, reading, amal, notesApi, favorites, setFavorites, review, peer, duaLists, ramadan, srs, srsReminder, calendar, qaza, globalShortcuts, todayDua, onOpenFocus, onOpenPoster, corrections, exportReview,
+    library, reading, amal, notesApi, favorites, setFavorites, review, peer, duaLists, ramadan, srs, srsReminder, calendar, qaza, zakat, globalShortcuts, todayDua, onOpenFocus, onOpenPoster, corrections, exportReview,
     tadabburNotes, setTadabburNotes, setCounts, dailyDone, setDailyDone, reminders, setReminders,
     target, setTarget, currentCount, totalCount, incrementTasbih, audio, privacyBlur, setPrivacyBlur,
     hasPin, nativeDbHash, nativeDbVerified, exportJson, onSelectItem, onOpenShare, onOpenPin,
@@ -168,6 +171,10 @@ export default function ViewRouter(props: ViewRouterProps) {
             onOpenTodayDua={(it) => { onSelectItem(it); setActiveView('library'); }}
             onNavigate={(v) => setActiveView(v)}
           />
+        )}
+
+        {activeView === 'zakat' && (
+          <ZakatView zakat={zakat} sadaqahList={sadaqahList} onAddSadaqah={(s) => setSadaqahList((p) => [s, ...p])} calendar={calendar} notify={notify} />
         )}
 
         {activeView === 'calendar' && <CalendarView api={calendar} notify={notify} />}

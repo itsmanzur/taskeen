@@ -1,10 +1,11 @@
-import { Brain, CalendarCheck, CalendarDays, LifeBuoy, MoonStar, ListChecks, BarChart3, BookMarked, BookOpen, Compass, Home, Info, NotebookPen, Settings, Sparkles, Timer } from 'lucide-react';
+import { Brain, CalendarCheck, CalendarDays, Coins, LifeBuoy, MoonStar, ListChecks, BarChart3, BookMarked, BookOpen, Compass, Home, Info, NotebookPen, Settings, Sparkles, Timer } from 'lucide-react';
 import { NavItem } from './AppSidebar';
 
 export const NAV_ITEMS: NavItem[] = [
   { id: 'dashboard', label: 'হোম ড্যাশবোর্ড', icon: <Home className="w-4 h-4" /> },
   { id: 'myday', label: 'আমার দিন', icon: <CalendarCheck className="w-4 h-4" /> },
   { id: 'calendar', label: 'ক্যালেন্ডার', icon: <CalendarDays className="w-4 h-4" /> },
+  { id: 'zakat', label: 'যাকাত ও সদকা', icon: <Coins className="w-4 h-4" /> },
   { id: 'library', label: 'দোয়া ও তাহকীক', icon: <BookOpen className="w-4 h-4" /> },
   { id: 'quran', label: 'কুরআন ও খতম', icon: <BookMarked className="w-4 h-4" /> },
   { id: 'salah', label: 'নামাজ ও কিবলা', icon: <Compass className="w-4 h-4" /> },
