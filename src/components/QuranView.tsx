@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { BookOpen, Bookmark, CheckCircle2, Pause, Play, Repeat, RotateCcw, ShieldPlus, Timer } from 'lucide-react';
+import { BookOpen, Bookmark, CheckCircle2, Pause, Play, Repeat, RotateCcw, ShieldPlus, Timer, Volume2 } from 'lucide-react';
+import { QURAN_AUDIO_PENDING_MSG } from '../lib/quranAudio';
 import { ALL_SURAHS, SurahMeta } from '../data/surahIndex';
 
 export interface QuranState {
@@ -237,6 +238,7 @@ export default function QuranView({
   // Ruqyah player states
   const [ruqyahIdx, setRuqyahIdx] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [audioNote, setAudioNote] = useState('');
   const [autoLoop, setAutoLoop] = useState(true);
   const [sleepMins, setSleepMins] = useState<number>(0);
   const [sleepLeftSec, setSleepLeftSec] = useState<number>(0);
@@ -290,6 +292,7 @@ export default function QuranView({
 
   const playRuqyahTrack = (idx: number) => {
     stopRuqyah();
+    setAudioNote('');
     const track = RUQYAH_TRACKS[idx];
     if (!track) return;
     setRuqyahIdx(idx);
@@ -309,21 +312,10 @@ export default function QuranView({
     const audio = new Audio(`/audio/${track.id}.opus`);
     audioRef.current = audio;
     audio.onended = handleEnded;
+    // These are Quran verses: no machine-voice fallback. A missing file just stops with a note.
     audio.onerror = () => {
-      try {
-        if (window.speechSynthesis) {
-          window.speechSynthesis.cancel();
-          const utter = new SpeechSynthesisUtterance(track.arabic);
-          utter.lang = 'ar-SA';
-          utter.rate = 0.9;
-          utter.onend = handleEnded;
-          window.speechSynthesis.speak(utter);
-        } else {
-          setIsPlaying(false);
-        }
-      } catch {
-        setIsPlaying(false);
-      }
+      setIsPlaying(false);
+      setAudioNote(QURAN_AUDIO_PENDING_MSG);
     };
     audio.play().catch(() => audio.onerror?.(new Event('error')));
   };
@@ -337,6 +329,13 @@ export default function QuranView({
 
   return (
     <div className="p-6 max-w-6xl mx-auto w-full space-y-6">
+      <div role="status" className={`rounded-2xl border p-3.5 text-xs flex items-start gap-2 ${cardCls}`}>
+        <Volume2 className="w-4 h-4 mt-0.5 shrink-0 text-[#B4690E]" />
+        <p className="leading-relaxed">
+          <b>কুরআন অডিও নিয়ে কাজ চলছে, ইনশাআল্লাহ।</b> সম্পূর্ণ কুরআনের তিলাওয়াত (হাফস আন আসিম) ধীরে ধীরে যুক্ত হবে। কুরআনের আয়াত কখনো কম্পিউটারের যান্ত্রিক কণ্ঠে পড়ে শোনানো হবে না।
+          {audioNote && <span className="block mt-1 text-[#9B1C1C]">{audioNote}</span>}
+        </p>
+      </div>
       {/* Sub-tab Switcher */}
       <div className="flex flex-wrap gap-2">
         <button

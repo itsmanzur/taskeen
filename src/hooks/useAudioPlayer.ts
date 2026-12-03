@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { TaskeenItem } from '../types';
 import { Notify } from '../lib/constants';
+import { isQuranicSource, QURAN_AUDIO_PENDING_MSG } from '../lib/quranAudio';
 
 export function useAudioPlayer(selectedItem: TaskeenItem | undefined, notify: Notify) {
   const [audioPlaying, setAudioPlaying] = useState<boolean>(false);
@@ -40,6 +41,12 @@ export function useAudioPlayer(selectedItem: TaskeenItem | undefined, notify: No
 
   const playTtsFallback = () => {
     if (!once('tts')) return;
+    if (selectedItem && isQuranicSource(selectedItem.primary_source)) {
+      // Quran is never read by a machine voice.
+      stopAudio();
+      notify(QURAN_AUDIO_PENDING_MSG);
+      return;
+    }
     setAudioMode('tts');
     if (audioTimerRef.current) { window.clearInterval(audioTimerRef.current); audioTimerRef.current = null; }
     const canSpeak = !!(window.speechSynthesis && selectedItem);
