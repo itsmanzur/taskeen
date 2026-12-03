@@ -34,6 +34,8 @@ import { useLedger } from './hooks/useLedger';
 import { useJournal } from './hooks/useJournal';
 import { useHousehold } from './hooks/useHousehold';
 import { useHealth } from './hooks/useHealth';
+import { useFeaturePrefs } from './hooks/useFeaturePrefs';
+import { showInSidebar } from './lib/features';
 import { useTasbihHistory } from './hooks/useTasbihHistory';
 import { useGlobalShortcuts } from './hooks/useGlobalShortcuts';
 import { useTodayDua } from './hooks/useTodayDua';
@@ -182,6 +184,8 @@ export default function App() {
   const journal = useJournal();
   const household = useHousehold();
   const health = useHealth();
+  const featurePrefs = useFeaturePrefs();
+  const visibleNav = NAV_ITEMS.filter((n) => showInSidebar(featurePrefs.prefs, n.id));
   const autoBackup = useAutoBackup(notify, isLocked);
   const audio = useAudioPlayer(selectedItem, notify);
 
@@ -312,7 +316,7 @@ export default function App() {
       className={`ts-shell ${privacyBlur ? 'privacy-blur-active' : ''} h-screen overflow-hidden flex`}
     >
       <AppSidebar
-        navItems={NAV_ITEMS}
+        navItems={visibleNav}
         activeView={activeView}
         onSelectView={setActiveView}
         dailyScorePct={dailyScorePct}
@@ -346,11 +350,11 @@ export default function App() {
           onOpenAdd={() => setShowAddModal(true)}
         />
 
-        <MobileNav navItems={NAV_ITEMS} activeView={activeView} darkMode={darkMode} onSelectView={setActiveView} />
+        <MobileNav navItems={visibleNav} activeView={activeView} darkMode={darkMode} onSelectView={setActiveView} />
 
         <div className="flex-1 overflow-y-auto ts-scroll-area flex flex-col">
         <ViewRouter
-          {...{ activeView, setActiveView, darkMode, theme, changeTheme, uiPrefs, updateUiPrefs, notify, items: displayItems, library, reading, amal, notesApi, favorites, setFavorites, review, peer, duaLists, ramadan, srs, srsReminder, calendar, qaza, zakat, ledger, journal, household, health, globalShortcuts, todayDua, onOpenFocus: () => setFocusOpen(true), onOpenPoster: (title: string, its: TaskeenItem[]) => setPosterJob({ title, items: its }), corrections, exportReview, tadabburNotes, setTadabburNotes, setCounts, dailyDone, setDailyDone, reminders, setReminders, target, setTarget, currentCount, totalCount, incrementTasbih, audio, privacyBlur, setPrivacyBlur, nativeDbHash, nativeDbVerified, exportJson }}
+          {...{ activeView, setActiveView, darkMode, theme, changeTheme, uiPrefs, updateUiPrefs, notify, items: displayItems, library, reading, amal, notesApi, favorites, setFavorites, review, peer, duaLists, ramadan, srs, srsReminder, calendar, qaza, zakat, ledger, journal, household, health, featurePrefs, globalShortcuts, todayDua, onOpenFocus: () => setFocusOpen(true), onOpenPoster: (title: string, its: TaskeenItem[]) => setPosterJob({ title, items: its }), corrections, exportReview, tadabburNotes, setTadabburNotes, setCounts, dailyDone, setDailyDone, reminders, setReminders, target, setTarget, currentCount, totalCount, incrementTasbih, audio, privacyBlur, setPrivacyBlur, nativeDbHash, nativeDbVerified, exportJson }}
           hasPin={Boolean(appPin)}
           onSelectItem={(it) => {
             audio.stop();

@@ -31,6 +31,16 @@ export const DEFAULT_DASHBOARD_WIDGETS: DashboardWidgetsPrefs = {
   quickShortcuts: true,
 };
 
+/** Dashboard cards the user can turn on or off (also shown on the features page). */
+export const DASHBOARD_WIDGET_OPTIONS: [keyof DashboardWidgetsPrefs, string][] = [
+  ['heroPrayer', 'পরবর্তী নামাজ কাউন্টডাউন ও ৫ ওয়াক্ত পিল'],
+  ['quickTasbih', 'তাৎক্ষণিক তাসবীহ কাউন্টার কার্ড'],
+  ['dailyAmalTodo', 'আজকের আমল ও টু-ডু তালিকা'],
+  ['streakSadaqah', 'নামাজ স্ট্রিক ও মোট সদকাহ'],
+  ['fastingAndEvent', 'সুন্নাহ রোজা ও আসন্ন ইসলামিক দিবস'],
+  ['quickShortcuts', 'পোমোডোরো ও নামাজ/কিবলা শর্টকাট'],
+];
+
 export interface UiPrefs {
   uiFont: UiFontFamily;
   uiFontSize: number; // root px: 13..19 (default 16)
@@ -434,16 +444,7 @@ export default function SettingsView({
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
-          {(
-            [
-              ['heroPrayer', 'পরবর্তী নামাজ কাউন্টডাউন ও ৫ ওয়াক্ত পিল'],
-              ['quickTasbih', 'তাৎক্ষণিক তাসবীহ কাউন্টার কার্ড'],
-              ['dailyAmalTodo', 'আজকের আমল ও টু-ডু তালিকা'],
-              ['streakSadaqah', 'নামাজ স্ট্রিক ও মোট সদকাহ'],
-              ['fastingAndEvent', 'সুন্নাহ রোজা ও আসন্ন ইসলামিক দিবস'],
-              ['quickShortcuts', 'পোমোডোরো ও নামাজ/কিবলা শর্টকাট'],
-            ] as [keyof DashboardWidgetsPrefs, string][]
-          ).map(([key, label]) => {
+          {DASHBOARD_WIDGET_OPTIONS.map(([key, label]) => {
             const current = { ...DEFAULT_DASHBOARD_WIDGETS, ...(uiPrefs.dashboardWidgets || {}) };
             return (
               <label key={key} className="flex items-center justify-between p-3 ts-subsurface cursor-pointer gap-2">

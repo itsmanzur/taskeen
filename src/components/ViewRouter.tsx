@@ -21,6 +21,10 @@ import LedgerView from './LedgerView';
 import JournalView from './JournalView';
 import HouseholdView from './HouseholdView';
 import HealthView from './HealthView';
+import FeaturesView from './FeaturesView';
+import { NAV_ITEMS } from './shell/navItems';
+import { FeaturePrefsApi } from '../hooks/useFeaturePrefs';
+import { dashboardShortcutIds } from '../lib/features';
 import { HealthApi } from '../hooks/useHealth';
 import { HouseholdApi } from '../hooks/useHousehold';
 import { JournalApi } from '../hooks/useJournal';
@@ -77,6 +81,7 @@ export interface ViewRouterProps {
   journal: JournalApi;
   household: HouseholdApi;
   health: HealthApi;
+  featurePrefs: FeaturePrefsApi;
   todayDua: TodayDuaApi;
   onOpenFocus: () => void;
   onOpenPoster: (title: string, items: TaskeenItem[]) => void;
@@ -112,7 +117,7 @@ export interface ViewRouterProps {
 export default function ViewRouter(props: ViewRouterProps) {
   const {
     activeView, setActiveView, darkMode, theme, changeTheme, uiPrefs, updateUiPrefs, notify, items,
-    library, reading, amal, notesApi, favorites, setFavorites, review, peer, duaLists, ramadan, srs, srsReminder, calendar, qaza, zakat, ledger, journal, household, health, globalShortcuts, todayDua, onOpenFocus, onOpenPoster, corrections, exportReview,
+    library, reading, amal, notesApi, favorites, setFavorites, review, peer, duaLists, ramadan, srs, srsReminder, calendar, qaza, zakat, ledger, journal, household, health, featurePrefs, globalShortcuts, todayDua, onOpenFocus, onOpenPoster, corrections, exportReview,
     tadabburNotes, setTadabburNotes, setCounts, dailyDone, setDailyDone, reminders, setReminders,
     target, setTarget, currentCount, totalCount, incrementTasbih, audio, privacyBlur, setPrivacyBlur,
     hasPin, nativeDbHash, nativeDbVerified, exportJson, onSelectItem, onOpenShare, onOpenPin,
@@ -158,6 +163,7 @@ export default function ViewRouter(props: ViewRouterProps) {
             onOpenTodayDua={(it) => { onSelectItem(it); setActiveView('library'); }}
             onNavigate={(v) => setActiveView(v)}
             widgets={{ ...DEFAULT_DASHBOARD_WIDGETS, ...(uiPrefs.dashboardWidgets || {}) }}
+            shortcuts={dashboardShortcutIds(featurePrefs.prefs).map((id) => NAV_ITEMS.find((n) => n.id === id)).filter((n): n is NonNullable<typeof n> => !!n)}
           />
         )}
 
@@ -184,6 +190,8 @@ export default function ViewRouter(props: ViewRouterProps) {
             onNavigate={(v) => setActiveView(v)}
           />
         )}
+
+        {activeView === 'features' && <FeaturesView navItems={NAV_ITEMS} features={featurePrefs} uiPrefs={uiPrefs} onChangeUiPrefs={updateUiPrefs} onOpen={setActiveView} />}
 
         {activeView === 'health' && <HealthView health={health} notify={notify} />}
 

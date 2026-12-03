@@ -7,6 +7,8 @@ import { getHijriDate, hijriLabel, nextIslamicEvent } from '../lib/hijri';
 import { AsrMadhab, CalculationMethod, computePrayerTimesForPrefs, OfflinePrayerTimes, PrayerPrefsInput } from '../lib/prayerTimes';
 import { getLocalDateKey } from '../lib/date';
 import { DashboardWidgetsPrefs, DEFAULT_DASHBOARD_WIDGETS } from './SettingsView';
+import { ViewId } from '../lib/constants';
+import { NavItem } from './shell/AppSidebar';
 
 export type PrayerStatus = 'pending' | 'done' | 'qaza' | 'missed';
 export type PrayerName = 'fajr' | 'dhuhr' | 'asr' | 'maghrib' | 'isha';
@@ -37,7 +39,9 @@ interface DashboardViewProps {
   sadaqahList: SadaqahEntry[];
   fastingDays: Record<string, boolean>;
   onToggleFasting: () => void;
-  onNavigate: (view: 'library' | 'quran' | 'salah' | 'amal' | 'life' | 'reports' | 'settings') => void;
+  onNavigate: (view: ViewId) => void;
+  /** Feature shortcut tiles the user chose on the features page. */
+  shortcuts?: NavItem[];
   widgets?: DashboardWidgetsPrefs;
   todayDua?: TaskeenItem | null;
   onOpenTodayDua?: (item: TaskeenItem) => void;
@@ -103,6 +107,7 @@ export default function DashboardView({
   onToggleFasting,
   onNavigate,
   widgets = DEFAULT_DASHBOARD_WIDGETS,
+  shortcuts = [],
   todayDua,
   onOpenTodayDua,
 }: DashboardViewProps) {
@@ -269,6 +274,25 @@ export default function DashboardView({
           </div>
           <button type="button" onClick={() => onOpenTodayDua(todayDua)}
             className="px-3.5 py-2 rounded-xl bg-[#0E5A45] text-white text-xs font-semibold hover:bg-[#0A4736] transition">পড়ুন →</button>
+        </div>
+      )}
+
+      {/* Feature shortcuts chosen on the features page */}
+      {shortcuts.length > 0 && (
+        <div className="space-y-2">
+          <div className="flex items-center justify-between">
+            <h2 className="font-serif-bn font-bold text-sm">আমার শর্টকাট</h2>
+            <button type="button" onClick={() => onNavigate('features')} className="text-[11px] ts-accent-text font-semibold">পরিবর্তন করুন</button>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+            {shortcuts.map((n) => (
+              <button key={n.id} type="button" onClick={() => onNavigate(n.id)}
+                className="ts-bento-card p-4 flex items-center gap-2.5 text-left hover:opacity-90 transition">
+                <span className="ts-accent-text shrink-0">{n.icon}</span>
+                <span className="text-xs font-semibold leading-snug">{n.label}</span>
+              </button>
+            ))}
+          </div>
         </div>
       )}
 

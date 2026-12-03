@@ -11,8 +11,20 @@ interface AboutViewProps {
 
 export default function AboutView({ nativeDbHash, dbVerified, onOpenFeedbackModal }: AboutViewProps) {
   const [copiedNum, setCopiedNum] = useState(false);
+  const [copiedRef, setCopiedRef] = useState(false);
+  const [photoOk, setPhotoOk] = useState(true);
 
   const donateNumber = '01930478957';
+  /** Written in the payment app's reference field so donations can be recognised. */
+  const donateRef = 'itsts';
+
+  const handleCopyRef = async () => {
+    try {
+      await navigator.clipboard.writeText(donateRef);
+      setCopiedRef(true);
+      setTimeout(() => setCopiedRef(false), 2000);
+    } catch {}
+  };
 
   const handleCopyDonate = async () => {
     try {
@@ -40,7 +52,7 @@ export default function AboutView({ nativeDbHash, dbVerified, onOpenFeedbackModa
             <div className="flex items-center gap-2 flex-wrap">
               <h1 className="font-serif-bn text-2xl font-bold">তাসকীন (Taskeen)</h1>
               <span className="text-xs px-2.5 py-0.5 rounded-full bg-white/20 font-mono-code font-semibold">
-                v0.4.2
+                v0.4.3
               </span>
             </div>
             <p className="text-sm opacity-90">
@@ -109,9 +121,18 @@ export default function AboutView({ nativeDbHash, dbVerified, onOpenFeedbackModa
           </div>
 
           <div className="p-4 ts-subsurface flex items-center gap-4">
-            <div className="w-12 h-12 rounded-full bg-[#0E5A45] text-white flex items-center justify-center font-bold text-lg shrink-0">
-              MI
-            </div>
+            {photoOk ? (
+              <img
+                src="/developer.jpg"
+                alt="ডেভেলপার Manzurul Islam-এর ছবি"
+                width={64}
+                height={64}
+                onError={() => setPhotoOk(false)}
+                className="w-16 h-16 rounded-full object-cover object-top border-2 border-[#0E5A45]/40 shrink-0"
+              />
+            ) : (
+              <div className="w-16 h-16 rounded-full bg-[#0E5A45] text-white flex items-center justify-center font-bold text-xl shrink-0">MI</div>
+            )}
             <div>
               <div className="font-bold text-base">Manzurul Islam</div>
               <div className="text-xs ts-muted-text">নির্মাতা ও সফটওয়্যার ডেভেলপার · তাসকীন (Taskeen)</div>
@@ -171,6 +192,13 @@ export default function AboutView({ nativeDbHash, dbVerified, onOpenFeedbackModa
                 </span>
               </div>
               <span className="text-[11px] ts-muted-text">পার্সোনাল নাম্বার</span>
+            </div>
+
+            <div className="text-xs rounded-lg bg-[#0E5A45]/10 px-3 py-2 flex items-center justify-between gap-2 flex-wrap">
+              <span>ডোনেট করার সময় <b>রেফারেন্স</b> ঘরে লিখুন: <b className="font-mono-code text-sm">{donateRef}</b></span>
+              <button type="button" onClick={handleCopyRef} className="px-2.5 py-1 rounded-lg border border-[#0E5A45]/50 text-[11px] font-semibold flex items-center gap-1">
+                {copiedRef ? <><Check className="w-3.5 h-3.5" /> কপি হয়েছে</> : <><Copy className="w-3.5 h-3.5" /> রেফারেন্স কপি</>}
+              </button>
             </div>
 
             <div className="flex items-center justify-between gap-3 flex-wrap">

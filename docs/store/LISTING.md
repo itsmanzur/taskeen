@@ -20,6 +20,12 @@ Taskeen is a calm desktop companion for daily dua, durood and istighfar — buil
 - Memorization revision with spaced repetition and fill-in-the-blank practice
 - Ramadan mode: sehri/iftar times, night tracker, Quran-completion pace
 - Hijri-date reminders: White Days, Arafah, Ashura, Friday
+- "My day": prayers, adhkar, tasks and reflection in one time-ordered list
+- Calendar showing English, Bangla and Hijri dates together, with your own events and reminders
+- Qaza prayer tracker and a monthly prayer grid
+- Zakat estimate by nisab, payment record, fitrah and sadaqah summary (an aid, not a fatwa)
+- Private income-and-expense ledger with monthly budget, a diary, family/household tasks and simple health habits
+- Choose which features appear in the sidebar and on the dashboard
 - Make your own lists; export a dua or list as a PDF or poster
 - Your data stays on your computer, encrypted. No account, no ads, no analytics.
 
@@ -38,13 +44,33 @@ Reference verification is ongoing. Entries are marked with their verification st
 - স্পেসড রিপিটিশন ও ফাঁক-পূরণে মুখস্থ রিভিশন
 - রমযান মোড: সাহরি/ইফতার, রাতের হিসাব, খতমের গতি
 - হিজরি রিমাইন্ডার: আইয়ামে বীজ, আরাফা, আশুরা, জুমা
+- "আমার দিন": নামাজ, যিকির, কাজ ও মুহাসাবাহ সময় অনুযায়ী এক তালিকায়
+- ইংরেজি, বাংলা ও হিজরি তারিখ একসাথে ক্যালেন্ডার; নিজের ইভেন্ট ও রিমাইন্ডার
+- কাযা-নামাজ ট্র্যাকার ও মাসিক নামাজ-গ্রিড
+- নিসাব অনুযায়ী যাকাতের আনুমানিক হিসাব, আদায়ের খাতা, ফিতরা ও সদকার সারসংক্ষেপ (হিসাবের সহায়ক, ফতোয়া নয়)
+- ব্যক্তিগত আয়-ব্যয় খাতা ও মাসিক বাজেট, ডায়েরি, পরিবার/ঘরের কাজ ও সহজ স্বাস্থ্য-অভ্যাস
+- সাইডবার ও ড্যাশবোর্ডে কোন ফিচার দেখাবে তা নিজে ঠিক করা
 - নিজের তালিকা বানানো; দোয়া বা তালিকা PDF/পোস্টার হিসেবে এক্সপোর্ট
 - আপনার তথ্য এনক্রিপ্টেড অবস্থায় আপনার কম্পিউটারেই থাকে। অ্যাকাউন্ট, বিজ্ঞাপন বা অ্যানালিটিক্স নেই।
 
 **যাচাইয়ের অবস্থা**
 সূত্র যাচাইয়ের কাজ চলমান। প্রতিটি এন্ট্রির যাচাই-অবস্থা অ্যাপের ভেতরে দেখানো হয়; যেগুলো এখনো যাচাই হয়নি সেগুলো সেভাবেই চিহ্নিত। কোনো ভুল পেলে জানাবেন।
 
-## What's new (first release)
+## What's new
+### 0.4.3
+- New: My day, Calendar (English/Bangla/Hijri), Qaza tracker, Zakat & sadaqah, Income-and-expense ledger, Diary, Family & household, Health habits.
+- New: Features page — choose what shows in the sidebar and on the dashboard.
+- Fixed: the "recitation complete" message repeating when playing audio.
+- Quran verses are never read by a synthetic voice; Quran recitation audio is in progress.
+- Shab-e-Barat is shown neutrally as 15 Sha'ban.
+### বাংলায় (০.৪.৩)
+- নতুন: আমার দিন, ক্যালেন্ডার, কাযা-ট্র্যাকার, যাকাত ও সদকা, আয়-ব্যয় খাতা, ডায়েরি, পরিবার ও ঘর, স্বাস্থ্য-অভ্যাস।
+- নতুন: ফিচার সমূহ পেজ — সাইডবার ও ড্যাশবোর্ডে কী দেখাবে তা বেছে নিন।
+- ঠিক করা: অডিও চালালে "তিলাওয়াত সম্পন্ন" বার্তা বারবার আসা।
+- কুরআনের আয়াত কখনো যান্ত্রিক কণ্ঠে পড়া হয় না; কুরআন তিলাওয়াত অডিওর কাজ চলছে।
+- শবে বরাত নিরপেক্ষভাবে ১৫ শাবান হিসেবে দেখানো হয়।
+
+### 0.4.2
 First release.
 
 ## Keywords (≤7)
@@ -63,10 +89,12 @@ GitHub: https://github.com/itsmanzur/taskeen  ·  Email: itsmanzur@gmail.com
 This is a packaged desktop app (Tauri/WebView2) and declares the runFullTrust capability, because it uses a native process to store an encrypted local database, show notifications and register an optional global shortcut. Network use is limited to optional Quran/hadith text lookup (raw.githubusercontent.com) and optional user-configured encrypted backup sync. No login is required to test.
 
 ## Screenshots (≥1, ভালো ≥4; 1366×768 বা বড়, PNG)
-1. ড্যাশবোর্ড (আজকের দোয়া কার্ডসহ)
+1. ড্যাশবোর্ড (আজকের দোয়া কার্ড ও আমার শর্টকাটসহ)
 2. দোয়ার বিস্তারিত — সূত্র ও যাচাই-অবস্থা
 3. মুখস্থ রিভিশন / ফাঁক পূরণ
 4. রমযান মোড
 5. তাসবীহ ও ইতিহাস-গ্রাফ
 6. পোস্টার এক্সপোর্ট
+7. আমার দিন ও ক্যালেন্ডার
+8. ফিচার সমূহ পেজ (টগলসহ)
 লোগো (1:1 box art): `src-tauri/icons/source-icon.png` (1024×1024) থেকে 1080×1080 বা 300×300 বানান।

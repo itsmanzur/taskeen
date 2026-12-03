@@ -1,6 +1,6 @@
 # Taskeen — Privacy Policy / গোপনীয়তা নীতি
 
-*Last updated: 2026-12-01 · Contact: **itsmanzur@gmail.com***
+*Last updated: 2026-12-03 · Contact: **itsmanzur@gmail.com***
 
 
 ## English
@@ -8,7 +8,7 @@
 **Summary:** Taskeen keeps your data on your own computer. It has no accounts, no ads and no analytics, and the developer does not receive your data.
 
 **What is stored, and where**
-- Your counts, reminders, lists, notes, memorization progress, settings and history are stored in a local database on your device. The database is encrypted; its key is kept in the Windows Credential Manager.
+- Your counts, reminders, lists, notes, memorization progress, settings and history are stored in a local database on your device. This also covers anything you choose to record in the personal pages: calendar events, prayer/qaza records, zakat and charity records, the income-and-expense ledger, diary entries, health-habit records (water, sleep, exercise and optional weight) and family/household tasks. The database is encrypted; its key is kept in the Windows Credential Manager.
 - Nothing in this list is sent to the developer.
 
 **What leaves your device (only when you use these features)**
@@ -29,7 +29,7 @@ Contact: itsmanzur@gmail.com
 **সংক্ষেপে:** তাসকীন আপনার তথ্য আপনার নিজের কম্পিউটারেই রাখে। এতে অ্যাকাউন্ট, বিজ্ঞাপন বা অ্যানালিটিক্স নেই; ডেভেলপার আপনার কোনো তথ্য পান না।
 
 **কী সংরক্ষিত হয়, কোথায়**
-- আপনার গণনা, রিমাইন্ডার, তালিকা, নোট, মুখস্থ-অগ্রগতি, সেটিংস ও ইতিহাস আপনার ডিভাইসের লোকাল ডেটাবেসে থাকে। ডেটাবেস এনক্রিপ্টেড; চাবি Windows Credential Manager-এ থাকে।
+- আপনার গণনা, রিমাইন্ডার, তালিকা, নোট, মুখস্থ-অগ্রগতি, সেটিংস ও ইতিহাস আপনার ডিভাইসের লোকাল ডেটাবেসে থাকে। ব্যক্তিগত পেজগুলোতে আপনি যা লিখে রাখেন, সেটিও এর অন্তর্ভুক্ত: ক্যালেন্ডারের ইভেন্ট, নামাজ/কাযার হিসাব, যাকাত ও সদকার হিসাব, আয়-ব্যয় খাতা, ডায়েরি, স্বাস্থ্য-অভ্যাসের তথ্য (পানি, ঘুম, ব্যায়াম ও ঐচ্ছিক ওজন) এবং পরিবার/ঘরের কাজ। ডেটাবেস এনক্রিপ্টেড; চাবি Windows Credential Manager-এ থাকে।
 - এর কোনো কিছুই ডেভেলপারের কাছে পাঠানো হয় না।
 
 **কখন তথ্য ডিভাইস থেকে বের হয় (শুধু এই ফিচারগুলো ব্যবহার করলে)**
