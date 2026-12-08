@@ -23,6 +23,7 @@ import HouseholdView from './HouseholdView';
 import HealthView from './HealthView';
 import FeaturesView from './FeaturesView';
 import WallpaperView from './WallpaperView';
+import type { WallpaperAutoApi } from '../hooks/useWallpaperAuto';
 import { NAV_ITEMS } from './shell/navItems';
 import { FeaturePrefsApi } from '../hooks/useFeaturePrefs';
 import { dashboardShortcutIds } from '../lib/features';
@@ -83,6 +84,7 @@ export interface ViewRouterProps {
   household: HouseholdApi;
   health: HealthApi;
   featurePrefs: FeaturePrefsApi;
+  wallpaperAuto: WallpaperAutoApi;
   todayDua: TodayDuaApi;
   onOpenFocus: () => void;
   onOpenPoster: (title: string, items: TaskeenItem[]) => void;
@@ -118,7 +120,7 @@ export interface ViewRouterProps {
 export default function ViewRouter(props: ViewRouterProps) {
   const {
     activeView, setActiveView, darkMode, theme, changeTheme, uiPrefs, updateUiPrefs, notify, items,
-    library, reading, amal, notesApi, favorites, setFavorites, review, peer, duaLists, ramadan, srs, srsReminder, calendar, qaza, zakat, ledger, journal, household, health, featurePrefs, globalShortcuts, todayDua, onOpenFocus, onOpenPoster, corrections, exportReview,
+    library, reading, amal, notesApi, favorites, setFavorites, review, peer, duaLists, ramadan, srs, srsReminder, calendar, qaza, zakat, ledger, journal, household, health, featurePrefs, wallpaperAuto, globalShortcuts, todayDua, onOpenFocus, onOpenPoster, corrections, exportReview,
     tadabburNotes, setTadabburNotes, setCounts, dailyDone, setDailyDone, reminders, setReminders,
     target, setTarget, currentCount, totalCount, incrementTasbih, audio, privacyBlur, setPrivacyBlur,
     hasPin, nativeDbHash, nativeDbVerified, exportJson, onSelectItem, onOpenShare, onOpenPin,
@@ -194,7 +196,7 @@ export default function ViewRouter(props: ViewRouterProps) {
 
         {activeView === 'features' && <FeaturesView navItems={NAV_ITEMS} features={featurePrefs} uiPrefs={uiPrefs} onChangeUiPrefs={updateUiPrefs} onOpen={setActiveView} />}
 
-        {activeView === 'wallpaper' && <WallpaperView items={items} notify={notify} />}
+        {activeView === 'wallpaper' && <WallpaperView items={items} notify={notify} auto={wallpaperAuto} />}
         {activeView === 'health' && <HealthView health={health} notify={notify} />}
 
         {activeView === 'household' && <HouseholdView household={household} notify={notify} />}

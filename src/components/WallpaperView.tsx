@@ -6,6 +6,7 @@ import { PosterTheme } from '../lib/poster';
 import { drawWallpaper, ensureWallpaperFonts, wallpaperEligible, wallpaperSize } from '../lib/wallpaper';
 import { canSetWallpaper, restoreWallpaper, setWallpaper, wallpaperCanRestore } from '../lib/wallpaperApi';
 import { savePngDataUrl } from '../lib/saveFile';
+import type { WallpaperAutoApi } from '../hooks/useWallpaperAuto';
 
 const bn = (n: number) => n.toLocaleString('bn-BD', { useGrouping: false });
 const THEMES: { id: PosterTheme; label: string }[] = [
@@ -15,7 +16,7 @@ const THEMES: { id: PosterTheme; label: string }[] = [
 ];
 
 /** Wallpaper maker: a calm picture of one verified dua/durood/istighfar, saved as PNG or set as the desktop wallpaper (Windows). */
-export default function WallpaperView({ items, notify }: { items: TaskeenItem[]; notify: Notify }) {
+export default function WallpaperView({ items, notify, auto }: { items: TaskeenItem[]; notify: Notify; auto: WallpaperAutoApi }) {
   const eligible = useMemo(() => items.filter(wallpaperEligible), [items]);
   const [query, setQuery] = useState('');
   const shown = useMemo(() => {
@@ -23,8 +24,10 @@ export default function WallpaperView({ items, notify }: { items: TaskeenItem[];
     return q ? eligible.filter((i) => i.title_bn.includes(q) || i.bangla_meaning.includes(q)) : eligible;
   }, [eligible, query]);
   const [itemId, setItemId] = useState('');
-  const [theme, setTheme] = useState<PosterTheme>('night');
-  const [pron, setPron] = useState(false);
+  const theme = auto.prefs.theme;
+  const pron = auto.prefs.pronunciation;
+  const setTheme = (t: PosterTheme) => auto.update({ theme: t });
+  const setPron = (v: boolean) => auto.update({ pronunciation: v });
   const [busy, setBusy] = useState(false);
   const [canRestore, setCanRestore] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -65,6 +68,7 @@ export default function WallpaperView({ items, notify }: { items: TaskeenItem[];
       if (!c) return;
       const path = await setWallpaper(c.toDataURL('image/png'));
       setCanRestore(true);
+      if (item) auto.markManual(item.id);
       notify(`ওয়ালপেপার বসেছে। ছবিটি আছে: ${path}`);
     } catch (e) {
       notify(`ওয়ালপেপার বসানো যায়নি: ${String(e)}`);
@@ -76,7 +80,9 @@ export default function WallpaperView({ items, notify }: { items: TaskeenItem[];
     try {
       await restoreWallpaper();
       setCanRestore(false);
-      notify('আগের ওয়ালপেপার ফিরে এসেছে');
+      const wasAuto = auto.prefs.auto;
+      if (wasAuto) auto.update({ auto: false });
+      notify(wasAuto ? 'আগের ওয়ালপেপার ফিরে এসেছে; প্রতিদিনের বদলও বন্ধ করা হয়েছে' : 'আগের ওয়ালপেপার ফিরে এসেছে');
     } catch (e) {
       notify(`ফেরানো যায়নি: ${String(e)}`);
     } finally { setBusy(false); }
@@ -137,6 +143,24 @@ export default function WallpaperView({ items, notify }: { items: TaskeenItem[];
                 </button>
               )}
             </div>
+            {canSet && (
+              <div className="mt-2 pt-3 border-t border-[#D2DDD8] space-y-2">
+                <label className="flex items-start gap-2 font-semibold">
+                  <input type="checkbox" className="mt-0.5" checked={auto.prefs.auto} disabled={busy}
+                    onChange={async (e) => { setBusy(true); try { await auto.setEnabled(e.target.checked); } finally { setBusy(false); } }} />
+                  <span>প্রতিদিন নিজে থেকে বদলান</span>
+                </label>
+                <p className="ts-muted-text">
+                  চালু করলে এখনই আজকের ওয়ালপেপার বসবে, তারপর অ্যাপ চালু থাকলে প্রতিদিন একটি করে নতুন দোয়া। সব এন্ট্রি একবার করে দেখানোর আগে কোনোটি ফেরে না। উপরের রঙ ও উচ্চারণের পছন্দ এখানেও খাটবে।
+                  অ্যাপ বা কম্পিউটার বন্ধ থাকলে সেদিন বদলাবে না। বন্ধ করলে বর্তমান ওয়ালপেপার থেকে যাবে; আগেরটা চাইলে "ফিরিয়ে আনুন" চাপুন।
+                </p>
+                {auto.prefs.auto && auto.prefs.lastDate && (
+                  <p className="text-[#0A4736] font-semibold">
+                    আজকের দোয়া: {eligible.find((i) => i.id === auto.prefs.lastItemId)?.title_bn || '—'}
+                  </p>
+                )}
+              </div>
+            )}
             {canSet
               ? <p className="ts-muted-text">"বসান" চাপলে ছবিটি Pictures\Taskeen ফোল্ডারে সেভ হয়ে ওয়ালপেপার হয়। আপনার আগের ওয়ালপেপার মনে রাখা হয়, যেকোনো সময় ফেরানো যাবে।</p>
               : <p className="ts-muted-text">সরাসরি ওয়ালপেপার বসানো এখন শুধু Windows ডেস্কটপ অ্যাপে চলে। এখানে ছবি সংরক্ষণ করে নিজে সেট করতে পারেন।</p>}
