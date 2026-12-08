@@ -403,6 +403,15 @@ export default function SalahQiblaView({
               className="px-2 py-1.5 rounded-lg border border-[#D2DDD8] bg-transparent"
               aria-label="তারিখ বেছে নিন"
             />
+            {PRAYER_LABELS.some((p) => todayPrayers[p.key] === 'pending') && (
+              <button
+                type="button"
+                onClick={() => PRAYER_LABELS.forEach((p) => todayPrayers[p.key] === 'pending' && onSetPrayerStatus(selectedKey, p.key, 'done'))}
+                className="px-3 py-1.5 rounded-xl border border-[#0E5A45] text-[#0E5A45] font-semibold hover:bg-[#0E5A45]/10"
+              >
+                বাকি সব আদায় চিহ্নিত করুন
+              </button>
+            )}
             {!isToday && (
               <button
                 type="button"

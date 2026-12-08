@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { PrayerDay, PrayerName, PrayerStatus } from './DashboardView';
 import { getLocalDateKey } from '../lib/date';
+import { MAX_BULK_DAYS, dayKeysBetween, pendingSlots } from '../lib/prayerBulk';
 
 const bn = (n: number) => n.toLocaleString('bn-BD', { useGrouping: false });
 const COLS: { key: PrayerName; bn: string }[] = [
@@ -25,6 +26,13 @@ export default function PrayerMonthGrid({ prayers, onSet }: {
   const [cursor, setCursor] = useState(() => new Date(now.getFullYear(), now.getMonth(), 1));
   const year = cursor.getFullYear();
   const month = cursor.getMonth();
+  const [bulkFrom, setBulkFrom] = useState('');
+  const [bulkTo, setBulkTo] = useState(todayKey);
+  const bulkSlots = useMemo(
+    () => (bulkFrom && bulkTo ? pendingSlots(prayers, bulkFrom, bulkTo, todayKey) : []),
+    [prayers, bulkFrom, bulkTo, todayKey],
+  );
+  const bulkTooLong = bulkFrom && bulkTo ? dayKeysBetween(bulkFrom, bulkTo).length > MAX_BULK_DAYS : false;
 
   const days = useMemo(() => {
     const count = new Date(year, month + 1, 0).getDate();
@@ -67,6 +75,35 @@ export default function PrayerMonthGrid({ prayers, onSet }: {
         ))}
       </div>
       <p className="text-xs ts-muted-text">এই মাসে এ পর্যন্ত {bn(counted)} ওয়াক্তের মধ্যে {bn(totals.done)} ওয়াক্ত আদায় ({bn(pct)}%)।</p>
+
+      <details className="text-xs rounded-xl border border-[#D2DDD8] p-3">
+        <summary className="cursor-pointer font-semibold">একসাথে আদায় চিহ্নিত করুন (ভুলে লগ না করা দিনের জন্য)</summary>
+        <div className="mt-3 space-y-2">
+          <p className="ts-muted-text">
+            শুধু সেই দিনগুলোর জন্য করুন, যেগুলোতে আপনি নিশ্চিত যে ওয়াক্তমতো আদায় করেছেন। শুধু "বাকি" ঘরগুলো বদলাবে; আগে থেকে কাযা বা মিস চিহ্নিত ঘর এবং আজকের পরের দিন অক্ষত থাকবে।
+          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="flex items-center gap-1">শুরু
+              <input type="date" value={bulkFrom} max={todayKey} onChange={(e) => setBulkFrom(e.target.value)} className="px-2 py-1 rounded-lg border border-[#D2DDD8] bg-transparent" />
+            </label>
+            <label className="flex items-center gap-1">শেষ
+              <input type="date" value={bulkTo} max={todayKey} onChange={(e) => setBulkTo(e.target.value)} className="px-2 py-1 rounded-lg border border-[#D2DDD8] bg-transparent" />
+            </label>
+          </div>
+          {bulkTooLong && <p className="text-[#8F1D1D]">একবারে সর্বোচ্চ {bn(MAX_BULK_DAYS)} দিন বেছে নিতে পারবেন।</p>}
+          <button
+            type="button"
+            disabled={bulkSlots.length === 0}
+            onClick={() => {
+              for (const sl of bulkSlots) onSet(sl.dateKey, sl.prayer, 'done');
+              setBulkFrom('');
+            }}
+            className="px-3 py-1.5 rounded-xl bg-[#0E5A45] text-white font-semibold disabled:opacity-40"
+          >
+            {bulkSlots.length > 0 ? `${bn(bulkSlots.length)}টি বাকি ঘর আদায় চিহ্নিত করুন` : 'সীমা বেছে নিন'}
+          </button>
+        </div>
+      </details>
 
       <div className="overflow-x-auto">
         <table className="w-full text-xs border-separate border-spacing-y-1">
