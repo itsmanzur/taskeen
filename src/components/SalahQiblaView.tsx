@@ -15,6 +15,7 @@ import {
   PrayerPrefsInput,
   WaqtKey,
   WAQT_BN,
+  DEFAULT_WAQT_OFFSETS,
   IFB_DIVISION_OFFSET_MIN,
 } from '../lib/prayerTimes';
 
@@ -364,7 +365,7 @@ export default function SalahQiblaView({
                     type="number"
                     min={-30}
                     max={30}
-                    value={prefs.offsets?.[k] ?? 0}
+                    value={prefs.offsets?.[k] ?? DEFAULT_WAQT_OFFSETS[k] ?? 0}
                     onChange={(e) => {
                       const v = Math.max(-30, Math.min(30, Math.round(Number(e.target.value) || 0)));
                       updatePrefs({ ...prefs, offsets: { ...(prefs.offsets || {}), [k]: v } });
@@ -374,7 +375,7 @@ export default function SalahQiblaView({
                 </label>
               ))}
             </div>
-            <p className="mt-1 opacity-60">মিনিট (+ দেরিতে, − আগে)। সেহরি/ইফতারও ফজর/মাগরিবের সাথে সরবে।</p>
+            <p className="mt-1 opacity-60">মিনিট (+ দেরিতে, − আগে)। সেহরি/ইফতারও ফজর/মাগরিবের সাথে সরবে। নোট: মাগরিব (ও ইফতার) ডিফল্টে +৩ মিনিট সতর্কতাসহ দেখানো হয়, কারণ ইসলামিক ফাউন্ডেশনের সূচিতে মাগরিব সূর্যাস্তের কয়েক মিনিট পরে ধরা হয়। চাইলে এখানে বদলাতে পারেন (০ দিলে সতর্কতা থাকবে না)।</p>
           </details>
 
           <div className="flex flex-wrap items-center gap-2 mb-3 text-xs">

@@ -193,6 +193,10 @@ export interface PrayerPrefsInput {
   offsets?: Partial<Record<WaqtKey, number>>;
 }
 
+/** ডিফল্ট সতর্কতা: ইসলামিক ফাউন্ডেশনের সূচিতে মাগরিব সূর্যাস্তের কয়েক মিনিট পরে ধরা হয় (গড়ে ০–৪ মিনিট)।
+ *  ব্যবহারকারী নিজে মান বসালে (০ সহ) সেটাই প্রযোজ্য। */
+export const DEFAULT_WAQT_OFFSETS: Partial<Record<WaqtKey, number>> = { Maghrib: 3 };
+
 export function shiftTime(hhmm: string, minutes: number): string {
   if (!minutes) return hhmm;
   const [h, m] = hhmm.split(':').map(Number);
@@ -211,7 +215,7 @@ export function computePrayerTimesForPrefs(date: Date, p: PrayerPrefsInput): Off
     ? computeOfflinePrayerTimes(date, IFB_DHAKA_REF.lat, IFB_DHAKA_REF.lng, 6, p.method, p.madhab)
     : computeOfflinePrayerTimes(date, p.lat, p.lng, p.tz, p.method, p.madhab);
   const div = ifb ? IFB_DIVISION_OFFSET_MIN[p.name as string] : 0;
-  const o = p.offsets || {};
+  const o = { ...DEFAULT_WAQT_OFFSETS, ...(p.offsets || {}) };
   const fajr = div + (o.Fajr || 0);
   const maghrib = div + (o.Maghrib || 0);
   return {
