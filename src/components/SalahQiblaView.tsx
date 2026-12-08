@@ -75,7 +75,25 @@ export default function SalahQiblaView({
   onNotify,
 }: SalahQiblaViewProps) {
   const todayKey = getLocalDateKey();
-  const todayPrayers: PrayerDay = prayers[todayKey] || {
+  const [selectedKey, setSelectedKey] = useState(todayKey);
+  const isToday = selectedKey === todayKey;
+  const shiftSelected = (delta: number) => {
+    const [y, m, d] = selectedKey.split('-').map(Number);
+    const next = getLocalDateKey(new Date(y, m - 1, d + delta));
+    if (next <= todayKey) setSelectedKey(next);
+  };
+  const selectedDate = (() => {
+    const [y, m, d] = selectedKey.split('-').map(Number);
+    return new Date(y, m - 1, d, 12);
+  })();
+  const cyclePrayerOnSelected = (prayer: PrayerName) => {
+    if (isToday) return onCyclePrayer(prayer);
+    const order: PrayerStatus[] = ['pending', 'done', 'qaza', 'missed'];
+    const cur = (prayers[selectedKey] || {})[prayer] || 'pending';
+    const next = order[(order.indexOf(cur) + 1) % order.length];
+    onSetPrayerStatus(selectedKey, prayer, next === 'pending' ? 'done' : next);
+  };
+  const todayPrayers: PrayerDay = prayers[selectedKey] || {
     fajr: 'pending',
     dhuhr: 'pending',
     asr: 'pending',
@@ -106,8 +124,8 @@ export default function SalahQiblaView({
   };
 
   const prayerTimes = useMemo(
-    () => computePrayerTimesForPrefs(new Date(), prefs),
-    [prefs]
+    () => computePrayerTimesForPrefs(selectedDate, prefs),
+    [prefs, selectedKey]
   );
 
   const qiblaAngle = useMemo(() => calculateQibla(prefs.lat, prefs.lng), [prefs.lat, prefs.lng]);
@@ -290,7 +308,7 @@ export default function SalahQiblaView({
           <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
             <div>
               <h2 className="font-serif-bn font-bold text-xl">৫ ওয়াক্ত নামাজ ট্র্যাকার ও সময়সূচি</h2>
-              <p className="text-xs opacity-70">প্রতিটি ওয়াক্তে ক্লিক করে আদায়, কাযা বা মিস লগ করুন</p>
+              <p className="text-xs opacity-70">প্রতিটি ওয়াক্তে ক্লিক করে আদায়, কাযা বা মিস লগ করুন। ভুলে গেলে আগের দিনও বেছে নিয়ে ঠিক করা যায়।</p>
             </div>
             <span className="text-xs opacity-75 flex items-center gap-1">
               <Clock className="w-3.5 h-3.5" /> ১০০% অফলাইন ইঞ্জিন ✓ ({prefs.name})
@@ -355,6 +373,52 @@ export default function SalahQiblaView({
             <p className="mt-1 opacity-60">মিনিট (+ দেরিতে, − আগে)। সেহরি/ইফতারও ফজর/মাগরিবের সাথে সরবে।</p>
           </details>
 
+          <div className="flex flex-wrap items-center gap-2 mb-3 text-xs">
+            <button
+              type="button"
+              aria-label="আগের দিন"
+              onClick={() => shiftSelected(-1)}
+              className="p-2 rounded-xl border border-[#D2DDD8] hover:bg-[#0E5A45]/10"
+            >
+              ‹
+            </button>
+            <span className="px-3 py-1.5 rounded-xl bg-[#0E5A45]/10 font-bold min-w-[170px] text-center">
+              {isToday ? 'আজ · ' : ''}
+              {selectedDate.toLocaleDateString('bn-BD', { weekday: 'long', day: 'numeric', month: 'long' })}
+            </span>
+            <button
+              type="button"
+              aria-label="পরের দিন"
+              disabled={isToday}
+              onClick={() => shiftSelected(1)}
+              className="p-2 rounded-xl border border-[#D2DDD8] hover:bg-[#0E5A45]/10 disabled:opacity-30"
+            >
+              ›
+            </button>
+            <input
+              type="date"
+              value={selectedKey}
+              max={todayKey}
+              onChange={(e) => e.target.value && e.target.value <= todayKey && setSelectedKey(e.target.value)}
+              className="px-2 py-1.5 rounded-lg border border-[#D2DDD8] bg-transparent"
+              aria-label="তারিখ বেছে নিন"
+            />
+            {!isToday && (
+              <button
+                type="button"
+                onClick={() => setSelectedKey(todayKey)}
+                className="px-3 py-1.5 rounded-xl bg-[#0E5A45] text-white font-semibold"
+              >
+                আজকে ফিরুন
+              </button>
+            )}
+          </div>
+          {!isToday && (
+            <p className="mb-3 text-xs opacity-75">
+              আপনি আগের দিন সম্পাদনা করছেন। ওয়াক্তের সময় ওই দিনের হিসাবে দেখানো হচ্ছে।
+            </p>
+          )}
+
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
             {PRAYER_LABELS.map((p) => {
               const st = todayPrayers[p.key];
@@ -362,7 +426,7 @@ export default function SalahQiblaView({
               return (
                 <button
                   key={p.key}
-                  onClick={() => onCyclePrayer(p.key)}
+                  onClick={() => cyclePrayerOnSelected(p.key)}
                   className={`p-4 rounded-xl border text-left transition-all ${style.cls}`}
                 >
                   <div className="flex items-center justify-between">
@@ -396,7 +460,7 @@ export default function SalahQiblaView({
         <div className={`p-6 rounded-2xl border ${cardCls}`}>
           <div className="flex items-center justify-between mb-3">
             <h3 className="font-serif-bn font-bold text-base">১৬ সপ্তাহের নামাজ ধারাবাহিকতা হিটম্যাপ</h3>
-            <span className="text-xs opacity-65">প্রতি ঘর = ১ দিন</span>
+            <span className="text-xs opacity-65">প্রতি ঘর = ১ দিন · ঘরে ক্লিক করে ওই দিন ঠিক করুন</span>
           </div>
           <div className="flex gap-1.5 overflow-x-auto py-2">
             {heatmapWeeks.map((week, wi) => (
@@ -412,7 +476,18 @@ export default function SalahQiblaView({
                       : darkMode
                       ? 'bg-[#1D2D27]'
                       : 'bg-[#E9EFEC]';
-                  return <div key={day.date} title={`${day.date}: ${day.count}/5 ওয়াক্ত`} className={`w-4 h-4 rounded-sm ${bg}`} />;
+                  return (
+                    <button
+                      type="button"
+                      key={day.date}
+                      title={`${day.date}: ${day.count}/5 — ক্লিক করে এই দিন সম্পাদনা করুন`}
+                      onClick={() => {
+                        setSelectedKey(day.date);
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      className={`w-4 h-4 rounded-sm ${bg} ${day.date === selectedKey ? 'ring-2 ring-[#7A4404]' : ''}`}
+                    />
+                  );
                 })}
               </div>
             ))}
