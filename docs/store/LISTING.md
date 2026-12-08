@@ -22,7 +22,8 @@ Taskeen is a calm desktop companion for daily dua, durood and istighfar — buil
 - Hijri-date reminders: White Days, Arafah, Ashura, Friday
 - "My day": prayers, adhkar, tasks and reflection in one time-ordered list
 - Calendar showing English, Bangla and Hijri dates together, with your own events and reminders
-- Qaza prayer tracker and a monthly prayer grid
+- Qaza prayer tracker and a monthly prayer grid; fill in missed days with back-dated marking
+- Make a dua wallpaper for your desktop (optional daily change, off by default)
 - Zakat estimate by nisab, payment record, fitrah and sadaqah summary (an aid, not a fatwa)
 - Private income-and-expense ledger with monthly budget, a diary, family/household tasks and simple health habits
 - Choose which features appear in the sidebar and on the dashboard
@@ -46,7 +47,8 @@ Reference verification is ongoing. Entries are marked with their verification st
 - হিজরি রিমাইন্ডার: আইয়ামে বীজ, আরাফা, আশুরা, জুমা
 - "আমার দিন": নামাজ, যিকির, কাজ ও মুহাসাবাহ সময় অনুযায়ী এক তালিকায়
 - ইংরেজি, বাংলা ও হিজরি তারিখ একসাথে ক্যালেন্ডার; নিজের ইভেন্ট ও রিমাইন্ডার
-- কাযা-নামাজ ট্র্যাকার ও মাসিক নামাজ-গ্রিড
+- কাযা-নামাজ ট্র্যাকার ও মাসিক নামাজ-গ্রিড; ভুলে যাওয়া দিনের নামাজ পরে চিহ্নিত করা
+- দোয়ার ওয়ালপেপার বানিয়ে ডেস্কটপে বসানো (ঐচ্ছিক প্রতিদিন বদল, ডিফল্টে বন্ধ)
 - নিসাব অনুযায়ী যাকাতের আনুমানিক হিসাব, আদায়ের খাতা, ফিতরা ও সদকার সারসংক্ষেপ (হিসাবের সহায়ক, ফতোয়া নয়)
 - ব্যক্তিগত আয়-ব্যয় খাতা ও মাসিক বাজেট, ডায়েরি, পরিবার/ঘরের কাজ ও সহজ স্বাস্থ্য-অভ্যাস
 - সাইডবার ও ড্যাশবোর্ডে কোন ফিচার দেখাবে তা নিজে ঠিক করা
@@ -57,6 +59,19 @@ Reference verification is ongoing. Entries are marked with their verification st
 সূত্র যাচাইয়ের কাজ চলমান। প্রতিটি এন্ট্রির যাচাই-অবস্থা অ্যাপের ভেতরে দেখানো হয়; যেগুলো এখনো যাচাই হয়নি সেগুলো সেভাবেই চিহ্নিত। কোনো ভুল পেলে জানাবেন।
 
 ## What's new
+### 0.4.4
+- New: Wallpaper — turn a verified dua into a desktop wallpaper, with an optional daily change (off by default) and one-click restore.
+- New: Mark missed prayers on past dates, or a whole range at once.
+- Improved: Prayer times and the next-prayer countdown now refresh on their own, including after midnight; reminders no longer get missed if a minute is skipped.
+- Improved: Maghrib/iftar includes a small 3-minute caution by default (adjustable in prayer settings).
+- Tip: to update, open Microsoft Store → Library → Get updates.
+### বাংলায় (০.৪.৪)
+- নতুন: ওয়ালপেপার — যাচাইকৃত দোয়া থেকে ডেস্কটপ ওয়ালপেপার, ঐচ্ছিক প্রতিদিন বদল (ডিফল্টে বন্ধ) ও এক ক্লিকে আগেরটি ফিরিয়ে আনা।
+- নতুন: আগের তারিখের বা একসাথে অনেক দিনের ছুটে যাওয়া নামাজ চিহ্নিত করা।
+- উন্নত: নামাজের সময় ও পরবর্তী ওয়াক্তের কাউন্টডাউন নিজে থেকে হালনাগাদ হয়, মধ্যরাতের পরেও; এক মিনিট ফসকালেও রিমাইন্ডার হারায় না।
+- উন্নত: মাগরিব/ইফতারে ডিফল্টে ৩ মিনিট সতর্কতা (নামাজ-সেটিংসে বদলানো যায়)।
+- আপডেট পেতে: Microsoft Store → Library → Get updates।
+
 ### 0.4.3
 - New: My day, Calendar (English/Bangla/Hijri), Qaza tracker, Zakat & sadaqah, Income-and-expense ledger, Diary, Family & household, Health habits.
 - New: Features page — choose what shows in the sidebar and on the dashboard.
@@ -86,7 +101,7 @@ GitHub: https://github.com/itsmanzur/taskeen  ·  Email: itsmanzur@gmail.com
 সহিংসতা/যৌনতা/ভাষা/জুয়া/ইউজার-জেনারেটেড কনটেন্ট/অনলাইন শেয়ারিং: সব "না"। ইন্টারনেট ব্যবহার: হ্যাঁ (শুধু ঐচ্ছিক সূত্র-যাচাই ও সিঙ্ক)। ফলাফল সাধারণত "সবার জন্য"। শেষে নিজে প্রশ্নগুলো পড়ে নিশ্চিত করুন।
 
 ## Certification notes (জমার সময় "Notes for certification")
-This is a packaged desktop app (Tauri/WebView2) and declares the runFullTrust capability, because it uses a native process to store an encrypted local database, show notifications and register an optional global shortcut. Network use is limited to optional Quran/hadith text lookup (raw.githubusercontent.com) and optional user-configured encrypted backup sync. No login is required to test.
+This is a packaged desktop app (Tauri/WebView2) and declares the runFullTrust capability, because it uses a native process to store an encrypted local database, show notifications, register an optional global shortcut and, only when the user asks, set the desktop wallpaper. Network use is limited to optional Quran/hadith text lookup (raw.githubusercontent.com) and optional user-configured encrypted backup sync. No login is required to test.
 
 ## Screenshots (≥1, ভালো ≥4; 1366×768 বা বড়, PNG)
 1. ড্যাশবোর্ড (আজকের দোয়া কার্ড ও আমার শর্টকাটসহ)

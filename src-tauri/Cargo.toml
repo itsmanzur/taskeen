@@ -1,6 +1,6 @@
 [package]
 name = "taskeen"
-version = "0.4.3"
+version = "0.4.4"
 description = "Taskeen — Authentic Dua, Durood & Istighfar Desktop Companion"
 authors = ["Manzurul Islam"]
 edition = "2021"
