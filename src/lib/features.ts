@@ -24,6 +24,7 @@ export const FEATURES: FeatureInfo[] = [
   { id: 'journal', group: 'life', desc: 'দিনের ডায়েরি: মেজাজ, শুকরিয়া ও মনের কথা।' },
   { id: 'household', group: 'life', desc: 'পরিবারের সদস্য, ঘরের কাজ ভাগ করা ও বাজারের তালিকা।' },
   { id: 'health', group: 'life', desc: 'পানি, ঘুম ও ব্যায়ামের দৈনিক হিসাব, নিজের লক্ষ্যসহ।' },
+  { id: 'wallpaper', group: 'tools', desc: 'যাচাইকৃত দোয়া দিয়ে শান্ত ওয়ালপেপার বানান; Windows-এ এক ক্লিকে বসান, আগেরটা ফিরিয়ে আনুন।' },
   { id: 'life', group: 'tools', desc: 'ফোকাস টাইমার, সরল যাকাত-হিসাব ও ওসিয়ত।' },
   { id: 'notes', group: 'tools', desc: 'নোটবুক: নিজের নোট ও বিভাগ।' },
   { id: 'reports', group: 'tools', desc: 'টু-ডু, রিপোর্ট ও এনক্রিপ্টেড ব্যাকআপ।' },

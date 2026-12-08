@@ -22,6 +22,7 @@ import JournalView from './JournalView';
 import HouseholdView from './HouseholdView';
 import HealthView from './HealthView';
 import FeaturesView from './FeaturesView';
+import WallpaperView from './WallpaperView';
 import { NAV_ITEMS } from './shell/navItems';
 import { FeaturePrefsApi } from '../hooks/useFeaturePrefs';
 import { dashboardShortcutIds } from '../lib/features';
@@ -193,6 +194,7 @@ export default function ViewRouter(props: ViewRouterProps) {
 
         {activeView === 'features' && <FeaturesView navItems={NAV_ITEMS} features={featurePrefs} uiPrefs={uiPrefs} onChangeUiPrefs={updateUiPrefs} onOpen={setActiveView} />}
 
+        {activeView === 'wallpaper' && <WallpaperView items={items} notify={notify} />}
         {activeView === 'health' && <HealthView health={health} notify={notify} />}
 
         {activeView === 'household' && <HouseholdView household={household} notify={notify} />}

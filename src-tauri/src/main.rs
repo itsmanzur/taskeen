@@ -4,6 +4,7 @@ mod autobackup;
 mod db;
 mod keystore;
 mod reflookup;
+mod wallpaper;
 
 use db::{
     compute_sha256, delete_kv, export_encrypted_backup, get_all_items, get_all_kv, get_item_count,
@@ -672,6 +673,9 @@ fn main() {
             auto_backup_clear_passphrase,
             auto_backup_run,
             lookup_reference,
+            wallpaper::set_wallpaper,
+            wallpaper::restore_wallpaper,
+            wallpaper::wallpaper_can_restore,
             detect_cloud_folders,
             make_backup_subfolder,
             auto_backup_list,
