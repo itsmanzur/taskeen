@@ -58,6 +58,9 @@ export default function AboutView({ nativeDbHash, dbVerified, onOpenFeedbackModa
             <p className="text-sm opacity-90">
               ১০০% অফলাইন-ফার্স্ট, বিজ্ঞাপনমুক্ত ও প্রাইভেসি-সুরক্ষিত ইসলামিক ডেস্কটপ কম্প্যানিয়ন
             </p>
+            <p className="text-xs opacity-75">
+              আপডেট পেতে: Microsoft Store → Library → Get updates
+            </p>
           </div>
         </div>
 
