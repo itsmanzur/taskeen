@@ -5,6 +5,8 @@ import { TodoItem } from './TodoQiblaReportsView';
 import { SadaqahEntry } from './ToolsView';
 import { getHijriDate, hijriLabel, nextIslamicEvent } from '../lib/hijri';
 import { AsrMadhab, CalculationMethod, computePrayerTimesForPrefs, OfflinePrayerTimes, PrayerPrefsInput } from '../lib/prayerTimes';
+import { nextPrayer } from '../lib/nextPrayer';
+import { useNow } from '../hooks/useNow';
 import { getLocalDateKey } from '../lib/date';
 import { DashboardWidgetsPrefs, DEFAULT_DASHBOARD_WIDGETS } from './SettingsView';
 import { ViewId } from '../lib/constants';
@@ -59,33 +61,19 @@ export function getHijriLabel(date = new Date()): string {
   return hijriLabel(date);
 }
 
-function getNextPrayerInfo(prayerTimes: PrayerTimes | null) {
-  const now = new Date();
-  const nowMins = now.getHours() * 60 + now.getMinutes();
-
-  for (const p of PRAYER_LABELS) {
-    const raw = prayerTimes ? prayerTimes[p.apiKey] : p.fallback;
-    const match = String(raw).match(/(\d{1,2}):(\d{2})/);
-    if (!match) continue;
-    const h = parseInt(match[1], 10);
-    const m = parseInt(match[2], 10);
-    const pMins = h * 60 + m;
-    if (pMins > nowMins) {
-      const diff = pMins - nowMins;
-      const dh = Math.floor(diff / 60);
-      const dm = diff % 60;
-      const timeStr = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
-      return {
-        name: p.bn,
-        time: timeStr,
-        remaining: dh > 0 ? `${dh} ঘণ্টা ${dm} মিনিট বাকি` : `${dm} মিনিট বাকি`,
-      };
-    }
-  }
+function getNextPrayerInfo(prayerTimes: PrayerTimes | null, now: Date, tomorrowFajr?: string) {
+  const times = prayerTimes
+    ? prayerTimes
+    : { Fajr: '05:05', Dhuhr: '12:00', Asr: '15:45', Maghrib: '17:20', Isha: '18:45' };
+  const next = nextPrayer(times, now.getHours() * 60 + now.getMinutes(), tomorrowFajr);
+  if (!next) return { name: 'ফজর (আগামীকাল)', time: '05:05', remaining: 'রাতের ইবাদত ও তাহাজ্জুদের সময়' };
+  const bn = PRAYER_LABELS.find((p) => p.apiKey === next.key)?.bn || '';
+  const dh = Math.floor(next.minutesLeft / 60);
+  const dm = next.minutesLeft % 60;
   return {
-    name: 'ফজর (আগামীকাল)',
-    time: prayerTimes ? prayerTimes.Fajr.slice(0, 5) : '05:05',
-    remaining: 'রাতের ইবাদত ও তাহাজ্জুদের সময়',
+    name: next.tomorrow ? `${bn} (আগামীকাল)` : bn,
+    time: next.time,
+    remaining: dh > 0 ? `${dh} ঘণ্টা ${dm} মিনিট বাকি` : `${dm} মিনিট বাকি`,
   };
 }
 
@@ -111,7 +99,8 @@ export default function DashboardView({
   todayDua,
   onOpenTodayDua,
 }: DashboardViewProps) {
-  const todayKey = getLocalDateKey();
+  const now = useNow();
+  const todayKey = getLocalDateKey(now);
   const todayPrayers: PrayerDay = prayers[todayKey] || {
     fajr: 'pending',
     dhuhr: 'pending',
@@ -128,12 +117,17 @@ export default function DashboardView({
     return { name: 'ঢাকা', lat: 23.8103, lng: 90.4125, tz: 6, method: 'Karachi' as CalculationMethod, madhab: 'Hanafi' as AsrMadhab } as PrayerPrefsInput;
   }, []);
 
+  // Times roll over at midnight (todayKey); the "next waqt" countdown moves every minute (now).
   const prayerTimes = useMemo(
-    () => computePrayerTimesForPrefs(new Date(), prayerPrefs),
-    [prayerPrefs]
+    () => computePrayerTimesForPrefs(now, prayerPrefs),
+    [todayKey, prayerPrefs] // eslint-disable-line react-hooks/exhaustive-deps
+  );
+  const tomorrowFajr = useMemo(
+    () => computePrayerTimesForPrefs(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 12), prayerPrefs).Fajr,
+    [todayKey, prayerPrefs] // eslint-disable-line react-hooks/exhaustive-deps
   );
 
-  const nextPrayer = useMemo(() => getNextPrayerInfo(prayerTimes), [prayerTimes]);
+  const nextPrayerInfo = getNextPrayerInfo(prayerTimes, now, tomorrowFajr);
   const nextEvent = useMemo(() => nextIslamicEvent(400), []);
 
   const streakDays = useMemo(() => {
@@ -151,7 +145,7 @@ export default function DashboardView({
       else if (i > 0) break;
     }
     return streak;
-  }, [prayers]);
+  }, [prayers, todayKey]);
 
   const totalSadaqah = sadaqahList.reduce((sum, s) => sum + s.amount, 0);
   const isFastingToday = !!fastingDays[todayKey];
@@ -204,10 +198,10 @@ export default function DashboardView({
               <span>আসসালামু আলাইকুম · {getHijriLabel()}</span>
             </div>
             <h1 className="font-serif-bn text-2xl font-bold tracking-tight">
-              পরবর্তী নামাজ: {nextPrayer.name} ({nextPrayer.time})
+              পরবর্তী নামাজ: {nextPrayerInfo.name} ({nextPrayerInfo.time})
             </h1>
             <p className="text-sm opacity-90">
-              <strong>{nextPrayer.remaining}</strong> · সেহরি শেষ: {prayerTimes.SehriEnd} · ইফতার: {prayerTimes.Iftar}
+              <strong>{nextPrayerInfo.remaining}</strong> · সেহরি শেষ: {prayerTimes.SehriEnd} · ইফতার: {prayerTimes.Iftar}
             </p>
           </div>
 

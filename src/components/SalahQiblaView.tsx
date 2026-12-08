@@ -3,6 +3,7 @@ import { CalendarDays, CheckCircle2, Clock, Compass, History, MapPin, Minus, Plu
 import { getHijriOffset, setHijriOffset } from '../lib/hijri';
 import { PrayerDay, PrayerName, PrayerStatus, PrayerTimes } from './DashboardView';
 import { getLocalDateKey } from '../lib/date';
+import { useNow } from '../hooks/useNow';
 import PrayerMonthGrid from './PrayerMonthGrid';
 import { QazaApi } from '../hooks/useQaza';
 import { adjust, estimate, GOALS, importFromTracker, lastDays, payOne, pendingImports, progressPct, QAZA_KEYS, QAZA_LABEL_BN, totalOwed } from '../lib/qaza';
@@ -74,8 +75,11 @@ export default function SalahQiblaView({
   qaza,
   onNotify,
 }: SalahQiblaViewProps) {
-  const todayKey = getLocalDateKey();
-  const [selectedKey, setSelectedKey] = useState(todayKey);
+  const todayKey = getLocalDateKey(useNow());
+  // null = follow today (rolls over at midnight); a past date is kept until the user returns to today.
+  const [picked, setPicked] = useState<string | null>(null);
+  const selectedKey = picked && picked < todayKey ? picked : todayKey;
+  const setSelectedKey = (k: string) => setPicked(k >= todayKey ? null : k);
   const isToday = selectedKey === todayKey;
   const shiftSelected = (delta: number) => {
     const [y, m, d] = selectedKey.split('-').map(Number);

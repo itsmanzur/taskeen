@@ -5,6 +5,7 @@ import { TodoItem } from './TodoQiblaReportsView';
 import { MuhasabahEntry } from './MuhasabahNiyyahView';
 import { PrayerDay, PrayerName } from './DashboardView';
 import { SrsApi } from '../hooks/useSrs';
+import { useNow } from '../hooks/useNow';
 import { computePrayerTimesForPrefs, PrayerPrefsInput, CalculationMethod, AsrMadhab } from '../lib/prayerTimes';
 import { fastingOccasionsOn } from '../lib/hijriReminders';
 import { hijriLabel, nextIslamicEvent } from '../lib/hijri';
@@ -35,7 +36,7 @@ interface Props {
 }
 
 export default function MyDayView(p: Props) {
-  const now = new Date();
+  const now = useNow();
   const todayKey = getLocalDateKey(now);
   const todayPrayers = p.prayers[todayKey] || EMPTY_DAY;
 
@@ -46,7 +47,7 @@ export default function MyDayView(p: Props) {
     } catch { /* fall through to Dhaka */ }
     return { name: 'ঢাকা', lat: 23.8103, lng: 90.4125, tz: 6, method: 'Karachi' as CalculationMethod, madhab: 'Hanafi' as AsrMadhab } as PrayerPrefsInput;
   }, []);
-  const times = useMemo(() => computePrayerTimesForPrefs(new Date(), prefs), [prefs]);
+  const times = useMemo(() => computePrayerTimesForPrefs(now, prefs), [prefs, todayKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const fastingToday = !!p.fastingDays[todayKey];
   const inRamadan = ramadanInfo(now).inRamadan;

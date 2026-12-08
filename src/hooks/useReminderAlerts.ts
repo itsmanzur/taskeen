@@ -29,7 +29,6 @@ export function useReminderAlerts(reminders: ReminderSettings, notify: Notify, m
       try {
         const now = new Date();
         const nowMins = now.getHours() * 60 + now.getMinutes();
-        const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
         const dateKey = getLocalDateKey(now);
         let prefs: PrayerPrefsInput = { name: 'ঢাকা', lat: 23.8103, lng: 90.4125, tz: 6, method: 'Karachi', madhab: 'Hanafi' };
         try {
@@ -65,7 +64,10 @@ export function useReminderAlerts(reminders: ReminderSettings, notify: Notify, m
         if (!reminders.enabled || reminders.silent) return;
         for (const [tStr, bnName] of waqts) {
           const alertKey = `${dateKey}-${bnName}`;
-          if (tStr === hhmm && lastPrayerAlertRef.current !== alertKey) {
+          // A hidden window's timers can skip a minute, so alert within 2 minutes after the waqt (once per day per waqt).
+          const wm = tStr.match(/(\d{1,2}):(\d{2})/);
+          const late = wm ? nowMins - (parseInt(wm[1], 10) * 60 + parseInt(wm[2], 10)) : -1;
+          if (late >= 0 && late <= 2 && lastPrayerAlertRef.current !== alertKey) {
             lastPrayerAlertRef.current = alertKey;
             notify(`নামাজের সময় হয়েছে: ${bnName} (${tStr})`);
             invoke('send_reminder_notification', {
