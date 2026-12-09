@@ -22,6 +22,8 @@ import { CITY_PRESETS } from './lib/prayerTimes';
 import { getCryptoStatus } from './lib/secureStorage';
 import { saveTextFile } from './lib/saveFile';
 import { getLocalDateKey } from './lib/date';
+import { rolloverDailyDone } from './lib/dailyReset';
+import { useNow } from './hooks/useNow';
 import { playSoftChime } from './lib/chime';
 import { DAILY_AMAL_LIST, DEFAULT_ITEMS, ThemeId, ViewId } from './lib/constants';
 import { useAudioPlayer } from './hooks/useAudioPlayer';
@@ -92,6 +94,12 @@ export default function App() {
       return JSON.parse(localStorage.getItem('taskeen_local_v1') || '{}').dailyDone || {};
     } catch { return {}; }
   });
+  // দৈনিক আমলের টিক প্রতিদিন নতুন (মধ্যরাত পেরোলে বা পুরনো ডেটা লোড হলে রিসেট)।
+  const nowForDaily = useNow();
+  const dailyKey = getLocalDateKey(nowForDaily);
+  useEffect(() => {
+    setDailyDone((prev) => rolloverDailyDone(prev, dailyKey));
+  }, [dailyKey, dailyDone]);
   const [tadabburNotes, setTadabburNotes] = useState<Record<string, string>>(() => {
     try {
       return JSON.parse(localStorage.getItem('taskeen_local_v1') || '{}').tadabburNotes || {};
