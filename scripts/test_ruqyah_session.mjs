@@ -55,6 +55,6 @@ assert.ok(sh.includes('আরোগ্য আল্লাহর পক্ষ থ
 const ik = renderToStaticMarkup(React.createElement(m.RuqyahGuided, { items, notify: () => {}, onExit: () => {}, initialPreset: 'ikhtilaf' }));
 assert.ok(ik.includes('মতভেদ আছে'), 'ikhtilaf badge on step');
 // হাব-এ বোতাম
-const hub = renderToStaticMarkup(React.createElement(m.RuqyahView, { entries, notify: () => {}, routine: { prefs: { morning: { enabled: false, offset: 30 }, evening: { enabled: true, offset: 45 }, sleep: { enabled: false, offset: 60 } }, setPrefs() {} } }));
+const hub = renderToStaticMarkup(React.createElement(m.RuqyahView, { entries, notify: () => {}, routine: { prefs: { morning: { enabled: false, offset: 30 }, evening: { enabled: true, offset: 45 }, sleep: { enabled: false, offset: 60 } }, setPrefs() {} }, notes: { notes: [], add() {}, remove() {} } }));
 assert.ok(hub.includes('গাইডেড সেশন শুরু করুন'));
 console.log('✓ ruqyah guided session verified (core ' + core.length + ', all ' + all.length + ')');

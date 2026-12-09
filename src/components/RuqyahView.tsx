@@ -3,6 +3,8 @@ import { ShieldCheck, AlertTriangle, ChevronDown } from 'lucide-react';
 import { TaskeenItem } from '../types';
 import RuqyahGuided from './RuqyahGuided';
 import { RuqyahRoutineApi } from '../hooks/useRuqyahRoutine';
+import { RuqyahNotesApi } from '../hooks/useRuqyahNotes';
+import RuqyahNotes from './RuqyahNotes';
 import { SLOTS, slotClock, slotMinutes } from '../lib/ruqyahRoutine';
 import { computePrayerTimesForPrefs, PrayerPrefsInput } from '../lib/prayerTimes';
 import { isQuranicSource, QURAN_AUDIO_PENDING_MSG } from '../lib/quranAudio';
@@ -14,7 +16,7 @@ import {
 const bn = (n: number) => n.toLocaleString('bn-BD', { useGrouping: false });
 
 /** রুকইয়াহ শারইয়াহ হাব (#২৫, ধাপ ২): আলিম-অনুমোদিত কনটেন্ট দেখায়; অনুমোদনহীন কিছুই আসে না (lib/ruqyah.ts গেট)। */
-export default function RuqyahView({ entries, notify, routine }: { entries: TaskeenItem[]; notify: (m: string) => void; routine: RuqyahRoutineApi }) {
+export default function RuqyahView({ entries, notify, routine, notes, onOpenDiary }: { entries: TaskeenItem[]; notify: (m: string) => void; routine: RuqyahRoutineApi; notes: RuqyahNotesApi; onOpenDiary?: () => void }) {
   const items = useMemo(() => publishedItems(undefined, entries), [entries]);
   const pages = useMemo(() => publishedPages(), []);
   const sections = RUQYAH_SECTIONS.filter((s) => sectionItems(s.id, items).length > 0);
@@ -115,6 +117,8 @@ export default function RuqyahView({ entries, notify, routine }: { entries: Task
           {list.length === 0 && <div className="ts-bento-card p-5 text-sm opacity-80">এই বিভাগে এখনো অনুমোদিত কনটেন্ট নেই।</div>}
         </div>
       </div>
+
+      <RuqyahNotes api={notes} notify={notify} onOpenDiary={onOpenDiary} />
 
       <p className="text-center text-xs opacity-80 pt-2" role="note">{RUQYAH_FOOTER}</p>
     </div>
