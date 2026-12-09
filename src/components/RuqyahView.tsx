@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ShieldCheck, AlertTriangle, ChevronDown } from 'lucide-react';
 import { TaskeenItem } from '../types';
+import RuqyahGuided from './RuqyahGuided';
 import { isQuranicSource, QURAN_AUDIO_PENDING_MSG } from '../lib/quranAudio';
 import {
   RUQYAH_SECTIONS, RUQYAH_FOOTER, RUQYAH_DEFAULT_RECITER, publishedItems, publishedPages, sectionItems,
@@ -20,6 +21,15 @@ export default function RuqyahView({ entries, notify }: { entries: TaskeenItem[]
   const intro = pages.find((p) => p.id === 'ruq-page-what');
   const guides = pages.filter((p) => p.id !== 'ruq-page-what');
   const [openPage, setOpenPage] = useState<string>('');
+  const [guided, setGuided] = useState(false);
+
+  if (guided) {
+    return (
+      <div className="p-6 max-w-3xl mx-auto w-full space-y-4 animate-view">
+        <RuqyahGuided items={items} notify={notify} onExit={() => setGuided(false)} />
+      </div>
+    );
+  }
 
   return (
     <div className="p-6 max-w-6xl mx-auto w-full space-y-4 animate-view">
@@ -29,6 +39,7 @@ export default function RuqyahView({ entries, notify }: { entries: TaskeenItem[]
         <p className="text-[11px] opacity-70">
           শুধু কুরআন ও সহীহ হাদীসে প্রমাণিত দোয়া; প্রতিটির সূত্র নিচে দেখুন। ডিফল্ট কারী: {RUQYAH_DEFAULT_RECITER.name_bn} (পরে বদলানো যাবে)।
         </p>
+        <button onClick={() => setGuided(true)} className="px-4 py-2 rounded-xl bg-[#0E5A45] text-white text-xs font-semibold">গাইডেড সেশন শুরু করুন</button>
       </div>
 
       {guides.length > 0 && (

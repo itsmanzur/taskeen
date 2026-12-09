@@ -1,6 +1,5 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { BookOpen, Bookmark, CheckCircle2, Pause, Play, Repeat, RotateCcw, ShieldPlus, Timer, Volume2 } from 'lucide-react';
-import { QURAN_AUDIO_PENDING_MSG } from '../lib/quranAudio';
+import React, { useMemo, useState } from 'react';
+import { BookOpen, Bookmark, CheckCircle2, RotateCcw, Volume2 } from 'lucide-react';
 import { ALL_SURAHS, SurahMeta } from '../data/surahIndex';
 
 export interface QuranState {
@@ -178,44 +177,6 @@ const OFFLINE_SURAHS: SurahItem[] = [
   },
 ];
 
-const RUQYAH_TRACKS = [
-  {
-    id: 'ruqyah-fatiha',
-    title: '১. সূরা আল-ফাতিহা (শিফা ও রুকইয়াহর মূল)',
-    source: 'সূরা ফাতিহা · সহীহ বুখারী: ৫৭৩৬',
-    arabic: 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ۝ الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ ۝ الرَّحْمَٰنِ الرَّحِيمِ ۝ مَالِكِ يَوْمِ الدِّينِ ۝ إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ ۝ اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ ۝ صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ',
-    bangla: 'সকল প্রশংসা আল্লাহর... আমরা কেবল আপনারই ইবাদত করি এবং আপনারই সাহায্য চাই।',
-  },
-  {
-    id: 'ruqyah-kursi',
-    title: '২. আয়াতুল কুরসী (শয়তান ও জাদু থেকে সুরক্ষা)',
-    source: 'সূরা বাকারা: ২৫৫ · সহীহ বুখারী: ২৩১১',
-    arabic: 'اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَن ذَا الَّذِي يَشْفَعُ عِندَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ',
-    bangla: 'আল্লাহ চিরঞ্জীব ও সবকিছুর ধারক; তাঁর কুরসী আসমান-জমিন পরিবেষ্টন করে আছে।',
-  },
-  {
-    id: 'ruqyah-muawwidhat',
-    title: '৩. তিন কুল (ইখলাস, ফালাক ও নাস — ৩ বার)',
-    source: 'সুনানে আবু দাউদ: ৫০৮২',
-    arabic: 'قُلْ هُوَ اللَّهُ أَحَدٌ ۝ قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۝ قُلْ أَعُوذُ بِرَبِّ النَّاسِ',
-    bangla: 'বদনজর, হিংসা, জাদু ও সকল অনিষ্ট থেকে আল্লাহর আশ্রয়।',
-  },
-  {
-    id: 'ruqyah-shifa',
-    title: '৪. মাসনুন শিফা ও ব্যথা উপশমের দোয়া',
-    source: 'সহীহ বুখারী: ৫৭৪৩, সহীহ মুসলিম: ২১৯১',
-    arabic: 'أَذْهِبِ الْبَأْسَ رَبَّ النَّاسِ، اشْفِ وَأَنْتَ الشَّافِي، لَا شِفَاءَ إِلَّا شِفَاؤُكَ، شِفَاءً لَا يُغَادِرُ سَقَمًا',
-    bangla: 'হে মানুষের রব! কষ্ট দূর করুন ও এমন আরোগ্য দিন যা কোনো রোগ অবশিষ্ট রাখে না।',
-  },
-  {
-    id: 'ruqyah-bismillah',
-    title: '৫. জিবরাঈল (আ.)-এর রুকইয়াহ দোয়া',
-    source: 'সহীহ মুসলিম: ২১৮৬',
-    arabic: 'بِسْمِ اللَّهِ أَرْقِيكَ، مِنْ كُلِّ شَيْءٍ يُؤْذِيكَ، مِنْ شَرِّ كُلِّ نَفْسٍ أَوْ عَيْنِ حَاسِدٍ، اللَّهُ يَشْفِيكَ، بِسْمِ اللَّهِ أَرْقِيكَ',
-    bangla: 'আল্লাহর নামে আপনাকে ঝাড়ফুঁক করছি প্রতিটি কষ্টদায়ক বস্তু এবং প্রত্যেক অনিষ্টকারী বা হিংসুকের বদনজর থেকে; আল্লাহ আপনাকে সুস্থ করুন।',
-  },
-];
-
 const TOTAL_QURAN_PAGES = 604;
 
 interface QuranViewProps {
@@ -231,18 +192,8 @@ export default function QuranView({
   onChangeQuran,
   onNotify,
 }: QuranViewProps) {
-  const [subTab, setSubTab] = useState<'quran' | 'ruqyah'>('quran');
   const [fontSize, setFontSize] = useState(26);
   const [surahQuery, setSurahQuery] = useState('');
-
-  // Ruqyah player states
-  const [ruqyahIdx, setRuqyahIdx] = useState(0);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [audioNote, setAudioNote] = useState('');
-  const [autoLoop, setAutoLoop] = useState(true);
-  const [sleepMins, setSleepMins] = useState<number>(0);
-  const [sleepLeftSec, setSleepLeftSec] = useState<number>(0);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const selectedMeta: SurahMeta = useMemo(
     () => ALL_SURAHS.find((s) => s.id === quranState.lastSurahId) || ALL_SURAHS[0],
@@ -263,63 +214,6 @@ export default function QuranView({
     );
   }, [surahQuery]);
 
-  const stopRuqyah = () => {
-    setIsPlaying(false);
-    if (audioRef.current) {
-      audioRef.current.pause();
-      audioRef.current.currentTime = 0;
-    }
-    try { window.speechSynthesis?.cancel(); } catch {}
-  };
-
-  useEffect(() => {
-    if (!isPlaying || sleepLeftSec <= 0) return;
-    const id = window.setInterval(() => {
-      setSleepLeftSec((prev) => {
-        if (prev <= 1) {
-          stopRuqyah();
-          setSleepMins(0);
-          onNotify('স্লিপ টাইমার শেষ হওয়ায় রুকইয়াহ বন্ধ হয়েছে');
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-    return () => window.clearInterval(id);
-  }, [isPlaying, sleepLeftSec, onNotify]);
-
-  useEffect(() => () => stopRuqyah(), []);
-
-  const playRuqyahTrack = (idx: number) => {
-    stopRuqyah();
-    setAudioNote('');
-    const track = RUQYAH_TRACKS[idx];
-    if (!track) return;
-    setRuqyahIdx(idx);
-    setIsPlaying(true);
-
-    const handleEnded = () => {
-      const nextIdx = idx + 1;
-      if (nextIdx < RUQYAH_TRACKS.length) {
-        playRuqyahTrack(nextIdx);
-      } else if (autoLoop) {
-        playRuqyahTrack(0);
-      } else {
-        setIsPlaying(false);
-      }
-    };
-
-    const audio = new Audio(`/audio/${track.id}.opus`);
-    audioRef.current = audio;
-    audio.onended = handleEnded;
-    // These are Quran verses: no machine-voice fallback. A missing file just stops with a note.
-    audio.onerror = () => {
-      setIsPlaying(false);
-      setAudioNote(QURAN_AUDIO_PENDING_MSG);
-    };
-    audio.play().catch(() => audio.onerror?.(new Event('error')));
-  };
-
   const pct = Math.min(100, Math.round((quranState.pagesRead / TOTAL_QURAN_PAGES) * 100));
   const currentJuz = Math.min(30, Math.max(1, Math.ceil((quranState.pagesRead || 1) / 20)));
   const dailyTargetPages = Math.max(1, Math.ceil(TOTAL_QURAN_PAGES / Math.max(1, quranState.targetDays)));
@@ -333,112 +227,10 @@ export default function QuranView({
         <Volume2 className="w-4 h-4 mt-0.5 shrink-0 text-[#B4690E]" />
         <p className="leading-relaxed">
           <b>কুরআন অডিও নিয়ে কাজ চলছে, ইনশাআল্লাহ।</b> সম্পূর্ণ কুরআনের তিলাওয়াত (হাফস আন আসিম) ধীরে ধীরে যুক্ত হবে। কুরআনের আয়াত কখনো কম্পিউটারের যান্ত্রিক কণ্ঠে পড়ে শোনানো হবে না।
-          {audioNote && <span className="block mt-1 text-[#9B1C1C]">{audioNote}</span>}
         </p>
       </div>
-      {/* Sub-tab Switcher */}
-      <div className="flex flex-wrap gap-2">
-        <button
-          onClick={() => setSubTab('quran')}
-          className={`px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 ${
-            subTab === 'quran' ? 'bg-[#0E5A45] text-white' : 'border border-[#D2DDD8]'
-          }`}
-        >
-          <BookOpen className="w-4 h-4" /> কুরআন রিডার ও খতম প্ল্যানার
-        </button>
-        <button
-          onClick={() => setSubTab('ruqyah')}
-          className={`px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 ${
-            subTab === 'ruqyah' ? 'bg-[#0E5A45] text-white' : 'border border-[#D2DDD8]'
-          }`}
-        >
-          <ShieldPlus className="w-4 h-4" /> রুকইয়াহ শারইয়্যাহ ও শিফা
-        </button>
-      </div>
-
-      {subTab === 'ruqyah' ? (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className={`lg:col-span-5 p-5 rounded-2xl border space-y-3 ${cardCls}`}>
-            <h2 className="font-serif-bn font-bold text-lg">রুকইয়াহ ও শিফা প্লেলিস্ট</h2>
-            <p className="text-xs opacity-75">কুরআন ও সহীহ হাদীসসম্মত ঝাড়ফুঁক (অটো-লুপ ও স্লিপ টাইমারসহ)</p>
-            <div className="space-y-2">
-              {RUQYAH_TRACKS.map((t, i) => (
-                <button
-                  key={t.id}
-                  onClick={() => playRuqyahTrack(i)}
-                  className={`w-full text-left p-3 rounded-xl border text-xs transition ${
-                    ruqyahIdx === i
-                      ? 'bg-[#E6F2EE] text-[#0A4736] border-[#0E5A45] font-semibold'
-                      : 'border-[#DCE3E0] hover:bg-[#0E5A45]/10'
-                  }`}
-                >
-                  <div>{t.title}</div>
-                  <div className="text-[11px] opacity-70 mt-0.5">{t.source}</div>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className={`lg:col-span-7 p-6 rounded-2xl border flex flex-col justify-between gap-5 ${cardCls}`}>
-            <div className="space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#DCE3E0]">
-                <div>
-                  <h3 className="font-serif-bn font-bold text-lg">{RUQYAH_TRACKS[ruqyahIdx].title}</h3>
-                  <p className="text-xs opacity-70">{RUQYAH_TRACKS[ruqyahIdx].source}</p>
-                </div>
-                <div className="flex items-center gap-2 text-xs">
-                  <button
-                    onClick={() => setAutoLoop(!autoLoop)}
-                    className={`px-3 py-1.5 rounded-xl border flex items-center gap-1 ${
-                      autoLoop ? 'bg-[#0E5A45] text-white border-[#0E5A45]' : 'border-[#D2DDD8]'
-                    }`}
-                  >
-                    <Repeat className="w-3.5 h-3.5" /> লুপ {autoLoop ? 'চালু' : 'বন্ধ'}
-                  </button>
-                  <select
-                    value={sleepMins}
-                    onChange={(e) => {
-                      const m = Number(e.target.value);
-                      setSleepMins(m);
-                      setSleepLeftSec(m * 60);
-                    }}
-                    className="px-2.5 py-1.5 rounded-xl border border-[#D2DDD8] bg-transparent"
-                  >
-                    <option value={0}>স্লিপ টাইমার: বন্ধ</option>
-                    <option value={15}>১৫ মিনিট</option>
-                    <option value={30}>৩০ মিনিট</option>
-                    <option value={60}>৬০ মিনিট</option>
-                  </select>
-                </div>
-              </div>
-
-              <div className="p-5 rounded-xl bg-[#0E5A45]/10">
-                <p className="font-arabic-amiri text-right text-2xl leading-loose">
-                  {RUQYAH_TRACKS[ruqyahIdx].arabic}
-                </p>
-              </div>
-              <p className="text-sm leading-relaxed opacity-90">{RUQYAH_TRACKS[ruqyahIdx].bangla}</p>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#DCE3E0]">
-              <button
-                onClick={() => (isPlaying ? stopRuqyah() : playRuqyahTrack(ruqyahIdx))}
-                className="px-5 py-2.5 rounded-xl bg-[#0E5A45] text-white text-xs font-semibold flex items-center gap-2"
-              >
-                {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
-                {isPlaying ? 'থামুন' : 'রুকইয়াহ শুনুন'}
-              </button>
-              {sleepLeftSec > 0 && (
-                <span className="text-xs font-mono-code flex items-center gap-1 opacity-80">
-                  <Timer className="w-3.5 h-3.5" />
-                  {Math.floor(sleepLeftSec / 60)}:{String(sleepLeftSec % 60).padStart(2, '0')} বাকি
-                </span>
-              )}
-            </div>
-          </div>
-        </div>
-      ) : (
-        <>
+      {/* রুকইয়াহ এখন আলাদা যাচাইকৃত হাব (সাইডবার: রুকইয়াহ শারইয়াহ) */}
+      <>
           {/* Khatam Planner Banner */}
           <div className={`p-6 rounded-2xl border space-y-4 ${cardCls}`}>
             <div className="flex flex-wrap items-center justify-between gap-4">
@@ -609,8 +401,7 @@ export default function QuranView({
               </div>
             </div>
           </div>
-        </>
-      )}
+      </>
     </div>
   );
 }
