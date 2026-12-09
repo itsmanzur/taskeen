@@ -5,6 +5,7 @@ import RuqyahGuided from './RuqyahGuided';
 import { RuqyahRoutineApi } from '../hooks/useRuqyahRoutine';
 import { RuqyahNotesApi } from '../hooks/useRuqyahNotes';
 import RuqyahNotes from './RuqyahNotes';
+import { posterItems } from '../lib/ruqyahPoster';
 import { SLOTS, slotClock, slotMinutes } from '../lib/ruqyahRoutine';
 import { computePrayerTimesForPrefs, PrayerPrefsInput } from '../lib/prayerTimes';
 import { isQuranicSource, QURAN_AUDIO_PENDING_MSG } from '../lib/quranAudio';
@@ -16,7 +17,7 @@ import {
 const bn = (n: number) => n.toLocaleString('bn-BD', { useGrouping: false });
 
 /** রুকইয়াহ শারইয়াহ হাব (#২৫, ধাপ ২): আলিম-অনুমোদিত কনটেন্ট দেখায়; অনুমোদনহীন কিছুই আসে না (lib/ruqyah.ts গেট)। */
-export default function RuqyahView({ entries, notify, routine, notes, onOpenDiary }: { entries: TaskeenItem[]; notify: (m: string) => void; routine: RuqyahRoutineApi; notes: RuqyahNotesApi; onOpenDiary?: () => void }) {
+export default function RuqyahView({ entries, notify, routine, notes, onOpenPoster, onOpenDiary }: { entries: TaskeenItem[]; notify: (m: string) => void; routine: RuqyahRoutineApi; notes: RuqyahNotesApi; onOpenPoster?: (title: string, items: TaskeenItem[], note?: string) => void; onOpenDiary?: () => void }) {
   const items = useMemo(() => publishedItems(undefined, entries), [entries]);
   const pages = useMemo(() => publishedPages(), []);
   const sections = RUQYAH_SECTIONS.filter((s) => sectionItems(s.id, items).length > 0);
@@ -113,7 +114,12 @@ export default function RuqyahView({ entries, notify, routine, notes, onOpenDiar
         </div>
 
         <div className="lg:col-span-8 space-y-3">
-          {list.map((it) => <ItemCard key={it.id} it={it} notify={notify} />)}
+          {onOpenPoster && posterItems(list).length > 0 && (
+            <div className="flex justify-end">
+              <button onClick={() => onOpenPoster(`রুকইয়াহ — ${sections.find((x) => x.id === current)?.title_bn || ''}`, posterItems(list), RUQYAH_FOOTER)} className="text-xs underline opacity-85">এই বিভাগের পোস্টার / PDF</button>
+            </div>
+          )}
+          {list.map((it) => <ItemCard key={it.id} it={it} notify={notify} onPoster={onOpenPoster ? () => onOpenPoster(it.title_bn, posterItems([it]), RUQYAH_FOOTER) : undefined} />)}
           {list.length === 0 && <div className="ts-bento-card p-5 text-sm opacity-80">এই বিভাগে এখনো অনুমোদিত কনটেন্ট নেই।</div>}
         </div>
       </div>
@@ -125,7 +131,7 @@ export default function RuqyahView({ entries, notify, routine, notes, onOpenDiar
   );
 }
 
-function ItemCard({ it, notify }: { it: RuqyahItem; notify: (m: string) => void }) {
+function ItemCard({ it, notify, onPoster }: { it: RuqyahItem; notify: (m: string) => void; onPoster?: () => void }) {
   const [openSrc, setOpenSrc] = useState(false);
   const quranic = isQuranicSource(it.primary_source) || it.sources.some((s) => s.book === 'আল-কুরআন');
   return (
@@ -148,6 +154,7 @@ function ItemCard({ it, notify }: { it: RuqyahItem; notify: (m: string) => void 
         {quranic && it.arabic_uthmani && (
           <button onClick={() => notify(QURAN_AUDIO_PENDING_MSG)} className="underline opacity-80">তিলাওয়াত শুনুন</button>
         )}
+        {onPoster && it.arabic_uthmani.trim() && <button onClick={onPoster} className="underline opacity-80">পোস্টার / PDF</button>}
       </div>
       {openSrc && (
         <ul className="text-[11px] space-y-1 opacity-85">

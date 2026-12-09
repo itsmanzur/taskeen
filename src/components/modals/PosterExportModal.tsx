@@ -15,8 +15,8 @@ const THEMES: { id: PosterTheme; label: string }[] = [
 
 /** A4 poster / PDF of one dua or a whole list. Text is drawn on a canvas, so Arabic and Bengali shape exactly as on screen. */
 export default function PosterExportModal({
-  title, items, onClose, notify,
-}: { title: string; items: TaskeenItem[]; onClose: () => void; notify: Notify }) {
+  title, items, note, onClose, notify,
+}: { title: string; items: TaskeenItem[]; note?: string; onClose: () => void; notify: Notify }) {
   const list = items.slice(0, MAX_PAGES);
   const [theme, setTheme] = useState<PosterTheme>('ivory');
   const [pron, setPron] = useState(false);
@@ -28,7 +28,7 @@ export default function PosterExportModal({
     await ensurePosterFonts();
     const ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('canvas unavailable');
-    drawPoster(ctx, item, { theme, pronunciation: pron });
+    drawPoster(ctx, item, { theme, pronunciation: pron, note });
   };
 
   useEffect(() => {

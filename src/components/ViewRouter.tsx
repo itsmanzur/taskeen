@@ -92,7 +92,7 @@ export interface ViewRouterProps {
   wallpaperAuto: WallpaperAutoApi;
   todayDua: TodayDuaApi;
   onOpenFocus: () => void;
-  onOpenPoster: (title: string, items: TaskeenItem[]) => void;
+  onOpenPoster: (title: string, items: TaskeenItem[], note?: string) => void;
   corrections: CorrectionsApi;
   exportReview: () => void;
   tadabburNotes: Record<string, string>;
@@ -279,7 +279,7 @@ export default function ViewRouter(props: ViewRouterProps) {
           />
         )}
 
-        {activeView === 'ruqyah' && <RuqyahView entries={items} notify={notify} routine={ruqyahRoutine} notes={ruqyahNotes} onOpenDiary={() => setActiveView('journal')} />}
+        {activeView === 'ruqyah' && <RuqyahView entries={items} notify={notify} routine={ruqyahRoutine} notes={ruqyahNotes} onOpenPoster={onOpenPoster} onOpenDiary={() => setActiveView('journal')} />}
 
         {activeView === 'ramadan' && (
           <RamadanView

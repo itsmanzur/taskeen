@@ -42,7 +42,7 @@ export function clampLines(lines: string[], max: number): string[] {
 
 type Ctx = CanvasRenderingContext2D;
 
-export interface PosterOptions { theme: PosterTheme; pronunciation: boolean }
+export interface PosterOptions { theme: PosterTheme; pronunciation: boolean; /** দিলে নিচের ব্র্যান্ড-লাইনের জায়গায় (সর্বোচ্চ ২ লাইন) এই স্থায়ী নোট আঁকা হয়। */ note?: string }
 
 export function drawPoster(ctx: Ctx, item: TaskeenItem, opts: PosterOptions, w = POSTER_W, h = POSTER_H): void {
   const p = PALETTES[opts.theme];
@@ -114,7 +114,13 @@ export function drawPoster(ctx: Ctx, item: TaskeenItem, opts: PosterOptions, w =
     ctx.fillText('এই এন্ট্রি এখনো যাচাইকৃত নয় — মূল সূত্র মিলিয়ে নিন', w / 2, fy + 8);
   }
   ctx.fillStyle = p.meta; ctx.font = '400 24px "Noto Sans Bengali", sans-serif';
-  ctx.fillText('তাসকীন · দোয়া, দরূদ ও ইস্তেগফার', w / 2, h - 110);
+  if (opts.note) {
+    const nl = clampLines(wrapWords(opts.note, inner, measureWith('400 24px "Noto Sans Bengali", sans-serif')), 2);
+    let ny = h - 110 - (nl.length - 1) * 34;
+    for (const l of nl) { ctx.fillText(l, w / 2, ny); ny += 34; }
+  } else {
+    ctx.fillText('তাসকীন · দোয়া, দরূদ ও ইস্তেগফার', w / 2, h - 110);
+  }
 }
 
 /** Make sure the web fonts the poster needs are actually loaded before drawing. */

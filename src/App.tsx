@@ -185,7 +185,7 @@ export default function App() {
     tadabburNotes, setTadabburNotes, reminders, setReminders, selectedItem, ...amal,
   });
   const [focusOpen, setFocusOpen] = useState<boolean>(false);
-  const [posterJob, setPosterJob] = useState<{ title: string; items: TaskeenItem[] } | null>(null);
+  const [posterJob, setPosterJob] = useState<{ title: string; items: TaskeenItem[]; note?: string } | null>(null);
   useReminderAlerts(reminders, notify, focusOpen);
   const hijriRem = useHijriReminders(notify, focusOpen);
   const ruqyahRoutine = useRuqyahRoutine(focusOpen || reminders.silent);
@@ -368,7 +368,7 @@ export default function App() {
 
         <div className="flex-1 overflow-y-auto ts-scroll-area flex flex-col">
         <ViewRouter
-          {...{ activeView, setActiveView, darkMode, theme, changeTheme, uiPrefs, updateUiPrefs, notify, items: displayItems, library, reading, amal, notesApi, favorites, setFavorites, review, peer, duaLists, ramadan, srs, srsReminder, ruqyahRoutine, ruqyahNotes, calendar, qaza, zakat, ledger, journal, household, health, featurePrefs, wallpaperAuto, globalShortcuts, todayDua, onOpenFocus: () => setFocusOpen(true), onOpenPoster: (title: string, its: TaskeenItem[]) => setPosterJob({ title, items: its }), corrections, exportReview, tadabburNotes, setTadabburNotes, setCounts, dailyDone, setDailyDone, reminders, setReminders, target, setTarget, currentCount, totalCount, incrementTasbih, audio, privacyBlur, setPrivacyBlur, nativeDbHash, nativeDbVerified, exportJson }}
+          {...{ activeView, setActiveView, darkMode, theme, changeTheme, uiPrefs, updateUiPrefs, notify, items: displayItems, library, reading, amal, notesApi, favorites, setFavorites, review, peer, duaLists, ramadan, srs, srsReminder, ruqyahRoutine, ruqyahNotes, calendar, qaza, zakat, ledger, journal, household, health, featurePrefs, wallpaperAuto, globalShortcuts, todayDua, onOpenFocus: () => setFocusOpen(true), onOpenPoster: (title: string, its: TaskeenItem[], note?: string) => setPosterJob({ title, items: its, note }), corrections, exportReview, tadabburNotes, setTadabburNotes, setCounts, dailyDone, setDailyDone, reminders, setReminders, target, setTarget, currentCount, totalCount, incrementTasbih, audio, privacyBlur, setPrivacyBlur, nativeDbHash, nativeDbVerified, exportJson }}
           hasPin={Boolean(appPin)}
           onSelectItem={(it) => {
             audio.stop();
@@ -389,7 +389,7 @@ export default function App() {
       )}
 
       {posterJob && (
-        <PosterExportModal title={posterJob.title} items={posterJob.items} onClose={() => setPosterJob(null)} notify={notify} />
+        <PosterExportModal title={posterJob.title} items={posterJob.items} note={posterJob.note} onClose={() => setPosterJob(null)} notify={notify} />
       )}
 
       {focusOpen && selectedItem && (
