@@ -50,4 +50,12 @@ assert.equal(r.publishedItems([{ ...base, alim_approved: true }], entries).lengt
 assert.equal(r.publishedItems([{ ...refItem, alim_approved: true }], unverified).length, 0);
 const resolved = r.publishedItems([{ ...refItem, alim_approved: true }], entries)[0];
 assert.ok(resolved.arabic_uthmani.length > 5 && resolved.title_bn);
+// ৭) টেক্সট পাতা: সূত্র আছে (ঘ-১/৫ বাদে), অননুমোদিত পাতা প্রকাশিত নয়, ফুটার ও ডিফল্ট কারী আছে
+assert.ok(data.pages.length >= 4 && data.pages.every(p => p.title_bn && p.body_bn));
+for (const p of data.pages.filter(p => p.id !== 'ruq-page-what')) assert.ok(p.sources.length > 0, p.id);
+assert.equal(r.publishedPages().length, data.pages.filter(p => p.alim_approved).length);
+assert.ok(!r.publishedPages().some(p => !p.alim_approved));
+assert.ok(r.RUQYAH_FOOTER.includes('আরোগ্য আল্লাহর পক্ষ থেকে'));
+assert.equal(r.RUQYAH_DEFAULT_RECITER.name_en, 'Maher Al-Muaiqly');
+assert.equal(r.RUQYAH_DEFAULT_RECITER.user_changeable, true);
 console.log('✓ ruqyah content verified (' + data.items.length + ' items)');

@@ -30,12 +30,20 @@ export interface RuqyahItem {
   quran_extra?: { ref: string; arabic_uthmani: string };
 }
 export interface RuqyahSection { id: RuqyahSectionId; title_bn: string }
+export interface RuqyahPage { id: string; title_bn: string; body_bn: string; sources: RuqyahSource[]; alim_approved: boolean; approved_on: string; note: string }
+export interface RuqyahReciter { name_en: string; name_bn: string; user_changeable: boolean; note: string }
 
-const DATA = raw as unknown as { sections: RuqyahSection[]; items: RuqyahItem[]; excluded: { source: string; what: string; reason: string }[] };
+const DATA = raw as unknown as { sections: RuqyahSection[]; items: RuqyahItem[]; pages: RuqyahPage[]; footer_bn: string; settings: { default_reciter: RuqyahReciter }; excluded: { source: string; what: string; reason: string }[] };
 const ENTRIES = rawEntries as unknown as TaskeenItem[];
 
 export const RUQYAH_SECTIONS: RuqyahSection[] = DATA.sections;
 export const RUQYAH_EXCLUDED = DATA.excluded;
+/** প্রতিটি রুকইয়াহ পেজের নিচে স্থায়ীভাবে দেখাতে হবে। */
+export const RUQYAH_FOOTER = DATA.footer_bn;
+/** ডিফল্ট কারী — ব্যবহারকারী বদলাতে পারবে (কুরআন অডিও #১৮ যুক্ত হলে ব্যবহৃত)। */
+export const RUQYAH_DEFAULT_RECITER: RuqyahReciter = DATA.settings.default_reciter;
+/** আলিম-অনুমোদিত টেক্সট পাতা (verified-only গেট)। */
+export const publishedPages = (pages: RuqyahPage[] = DATA.pages): RuqyahPage[] => pages.filter(p => p.alim_approved);
 
 /** ref-আইটেম হলে বিদ্যমান এন্ট্রির পাঠ ও সূত্র মিশিয়ে দেয়; এন্ট্রি `verified` না হলে null। */
 export function resolveItem(it: RuqyahItem, entries: TaskeenItem[] = ENTRIES): RuqyahItem | null {
