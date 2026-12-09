@@ -58,10 +58,11 @@
    "primary_source": "সহীহ বুখারী: ৫৭৩৬, সহীহ মুসলিম: ২২০১",
    "hadith_grade": "Sahih",
    "recommended_count": 7,
-   "alim_approved": false,
+   "alim_approved": true,
    "ikhtilaf_flag": false,
    "scholar_note": "",
-   "bangla_pronunciation": ""
+   "bangla_pronunciation": "",
+   "approved_on": "2026-12-09"
   },
   {
    "id": "ruq-ayat-kursi",
@@ -79,10 +80,11 @@
    ],
    "primary_source": "সহীহ বুখারী: ২৩১১",
    "hadith_grade": "Sahih",
-   "alim_approved": false,
+   "alim_approved": true,
    "ikhtilaf_flag": false,
    "scholar_note": "",
-   "bangla_pronunciation": ""
+   "bangla_pronunciation": "",
+   "approved_on": "2026-12-09"
   },
   {
    "id": "ruq-baqarah-end",
@@ -113,10 +115,11 @@
    "primary_source": "সহীহ বুখারী: ৫০০৯, সহীহ মুসলিম: ৮০৮",
    "hadith_grade": "Sahih",
    "recommended_count": 1,
-   "alim_approved": false,
+   "alim_approved": true,
    "ikhtilaf_flag": false,
    "scholar_note": "",
-   "bangla_pronunciation": ""
+   "bangla_pronunciation": "",
+   "approved_on": "2026-12-09"
   },
   {
    "id": "ruq-three-quls",
@@ -161,10 +164,11 @@
    "primary_source": "সহীহ বুখারী: ৫০১৭, ৫০১৬; আবু দাউদ: ৫০৮২; তিরমিযী: ৩৫৭৫, ২০৫৮; ইবনে মাজাহ: ৩৫১১",
    "hadith_grade": "Sahih",
    "recommended_count": 3,
-   "alim_approved": false,
+   "alim_approved": true,
    "ikhtilaf_flag": false,
    "scholar_note": "",
-   "bangla_pronunciation": ""
+   "bangla_pronunciation": "",
+   "approved_on": "2026-12-09"
   },
   {
    "id": "ruq-baqarah-home",
@@ -183,10 +187,11 @@
    ],
    "primary_source": "সহীহ মুসলিম: ৭৮০",
    "hadith_grade": "Sahih",
-   "alim_approved": false,
+   "alim_approved": true,
    "ikhtilaf_flag": false,
    "scholar_note": "",
-   "bangla_pronunciation": ""
+   "bangla_pronunciation": "",
+   "approved_on": "2026-12-09"
   },
   {
    "id": "ruq-sihr-verses",
@@ -217,8 +222,9 @@
    ],
    "primary_source": "আল-কুরআন: 7:117–122, 10:81–82, 20:69",
    "hadith_grade": "কুরআনের আয়াত; রুকইয়ায় নির্দিষ্ট ব্যবহারে মতভেদ",
-   "alim_approved": false,
-   "bangla_pronunciation": ""
+   "alim_approved": true,
+   "bangla_pronunciation": "",
+   "approved_on": "2026-12-09"
   },
   {
    "id": "ruq-muminun-saffat",
@@ -244,8 +250,9 @@
    ],
    "primary_source": "আল-কুরআন: 23:115–118, 37:1–10",
    "hadith_grade": "কুরআনের আয়াত; রুকইয়ায় নির্দিষ্ট ব্যবহারে মতভেদ",
-   "alim_approved": false,
-   "bangla_pronunciation": ""
+   "alim_approved": true,
+   "bangla_pronunciation": "",
+   "approved_on": "2026-12-09"
   },
   {
    "id": "ruq-hashr-rahman",
@@ -271,8 +278,9 @@
    ],
    "primary_source": "আল-কুরআন: 59:21–24, 55:33–36",
    "hadith_grade": "কুরআনের আয়াত; রুকইয়ায় নির্দিষ্ট ব্যবহারে মতভেদ",
-   "alim_approved": false,
-   "bangla_pronunciation": ""
+   "alim_approved": true,
+   "bangla_pronunciation": "",
+   "approved_on": "2026-12-09"
   },
   {
    "id": "ruq-baqarah-1-5",
@@ -293,8 +301,9 @@
    ],
    "primary_source": "আল-কুরআন: 2:1–5",
    "hadith_grade": "কুরআনের আয়াত; রুকইয়ায় নির্দিষ্ট ব্যবহারে মতভেদ",
-   "alim_approved": false,
-   "bangla_pronunciation": ""
+   "alim_approved": true,
+   "bangla_pronunciation": "",
+   "approved_on": "2026-12-09"
   },
   {
    "id": "ruq-dua-morning-protection",
@@ -306,10 +315,11 @@
    "sources": [],
    "primary_source": "",
    "hadith_grade": "",
-   "alim_approved": false,
+   "alim_approved": true,
    "ikhtilaf_flag": false,
    "scholar_note": "",
-   "bangla_pronunciation": ""
+   "bangla_pronunciation": "",
+   "approved_on": "2026-12-09"
   },
   {
    "id": "ruq-dua-bismillahi-alladhi",
@@ -321,10 +331,11 @@
    "sources": [],
    "primary_source": "",
    "hadith_grade": "",
-   "alim_approved": false,
+   "alim_approved": true,
    "ikhtilaf_flag": false,
    "scholar_note": "",
-   "bangla_pronunciation": ""
+   "bangla_pronunciation": "",
+   "approved_on": "2026-12-09"
   },
   {
    "id": "ruq-dua-audhu-bikalimatillah",
@@ -336,10 +347,11 @@
    "sources": [],
    "primary_source": "",
    "hadith_grade": "",
-   "alim_approved": false,
+   "alim_approved": true,
    "ikhtilaf_flag": false,
    "scholar_note": "",
-   "bangla_pronunciation": ""
+   "bangla_pronunciation": "",
+   "approved_on": "2026-12-09"
   },
   {
    "id": "ruq-dua-shifa-illness",
@@ -351,10 +363,11 @@
    "sources": [],
    "primary_source": "",
    "hadith_grade": "",
-   "alim_approved": false,
+   "alim_approved": true,
    "ikhtilaf_flag": false,
    "scholar_note": "",
-   "bangla_pronunciation": ""
+   "bangla_pronunciation": "",
+   "approved_on": "2026-12-09"
   },
   {
    "id": "ruq-dua-visit-sick",
@@ -366,10 +379,11 @@
    "sources": [],
    "primary_source": "",
    "hadith_grade": "",
-   "alim_approved": false,
+   "alim_approved": true,
    "ikhtilaf_flag": false,
    "scholar_note": "",
-   "bangla_pronunciation": ""
+   "bangla_pronunciation": "",
+   "approved_on": "2026-12-09"
   },
   {
    "id": "ruq-dua-sleep-before",
@@ -381,10 +395,11 @@
    "sources": [],
    "primary_source": "",
    "hadith_grade": "",
-   "alim_approved": false,
+   "alim_approved": true,
    "ikhtilaf_flag": false,
    "scholar_note": "",
-   "bangla_pronunciation": ""
+   "bangla_pronunciation": "",
+   "approved_on": "2026-12-09"
   },
   {
    "id": "ruq-dua-sleep-restless",
@@ -396,10 +411,11 @@
    "sources": [],
    "primary_source": "",
    "hadith_grade": "",
-   "alim_approved": false,
+   "alim_approved": true,
    "ikhtilaf_flag": false,
    "scholar_note": "",
-   "bangla_pronunciation": ""
+   "bangla_pronunciation": "",
+   "approved_on": "2026-12-09"
   },
   {
    "id": "ruq-dua-hasbiyallahu",
@@ -411,10 +427,11 @@
    "sources": [],
    "primary_source": "",
    "hadith_grade": "",
-   "alim_approved": false,
+   "alim_approved": true,
    "ikhtilaf_flag": false,
    "scholar_note": "",
-   "bangla_pronunciation": ""
+   "bangla_pronunciation": "",
+   "approved_on": "2026-12-09"
   },
   {
    "id": "ruq-dua-hasbunallah",
@@ -426,10 +443,11 @@
    "sources": [],
    "primary_source": "",
    "hadith_grade": "",
-   "alim_approved": false,
+   "alim_approved": true,
    "ikhtilaf_flag": false,
    "scholar_note": "",
-   "bangla_pronunciation": ""
+   "bangla_pronunciation": "",
+   "approved_on": "2026-12-09"
   },
   {
    "id": "ruq-dua-shifa-ayyub",
@@ -441,10 +459,11 @@
    "sources": [],
    "primary_source": "",
    "hadith_grade": "",
-   "alim_approved": false,
+   "alim_approved": true,
    "ikhtilaf_flag": false,
    "scholar_note": "",
-   "bangla_pronunciation": ""
+   "bangla_pronunciation": "",
+   "approved_on": "2026-12-09"
   },
   {
    "id": "ruq-pain-hand",
@@ -452,7 +471,7 @@
    "kind": "dua",
    "title_bn": "ব্যথার জায়গায় হাত রেখে পড়ার আমল",
    "arabic_uthmani": "بِاسْمِ اللَّهِ (৩ বার)\nأَعُوذُ بِاللَّهِ وَقُدْرَتِهِ مِنْ شَرِّ مَا أَجِدُ وَأُحَاذِرُ (৭ বার)",
-   "bangla_pronunciation": "বিসমিল্লাহ (৩ বার)। আঊযু বিল্লাহি ওয়া কুদরাতিহি মিন শাররি মা আজিদু ওয়া উহা-যির (৭ বার)।",
+   "bangla_pronunciation": "",
    "bangla_meaning": "আল্লাহর নামে। আমি আল্লাহর ও তাঁর ক্ষমতার আশ্রয় চাই— আমি যে কষ্ট অনুভব করছি এবং যার আশঙ্কা করছি, তার অনিষ্ট থেকে।",
    "how_bn": "শরীরের যে জায়গায় ব্যথা, সেখানে হাত রেখে তিনবার \"বিসমিল্লাহ\" বলে সাতবার এই দোয়া পড়া। (উসমান ইবনে আবিল আস রা.-কে নবী ﷺ শিখিয়েছেন।)",
    "sources": [
@@ -465,9 +484,10 @@
    "primary_source": "সহীহ মুসলিম: ২২০২",
    "hadith_grade": "Sahih",
    "recommended_count": 7,
-   "alim_approved": false,
+   "alim_approved": true,
    "ikhtilaf_flag": false,
-   "scholar_note": ""
+   "scholar_note": "",
+   "approved_on": "2026-12-09"
   },
   {
    "id": "ruq-jibril",
@@ -475,7 +495,7 @@
    "kind": "dua",
    "title_bn": "জিবরীল (আ.)-এর রুকইয়াহ",
    "arabic_uthmani": "بِاسْمِ اللَّهِ أَرْقِيكَ مِنْ كُلِّ شَىْءٍ يُؤْذِيكَ مِنْ شَرِّ كُلِّ نَفْسٍ أَوْ عَيْنِ حَاسِدٍ اللَّهُ يَشْفِيكَ بِاسْمِ اللَّهِ أَرْقِيكَ",
-   "bangla_pronunciation": "বিসমিল্লাহি আরকীকা, মিন কুল্লি শাইয়িন ইউ'যীকা, মিন শাররি কুল্লি নাফসিন আও আইনি হা-সিদিন, আল্লাহু ইয়াশফীকা, বিসমিল্লাহি আরকীকা।",
+   "bangla_pronunciation": "",
    "bangla_meaning": "আল্লাহর নামে আমি আপনাকে ঝাড়ফুঁক করছি— প্রত্যেক কষ্টদায়ক বিষয় থেকে, প্রত্যেক প্রাণের ও হিংসুক চোখের অনিষ্ট থেকে। আল্লাহ আপনাকে আরোগ্য দিন। আল্লাহর নামে আমি আপনাকে ঝাড়ফুঁক করছি।",
    "how_bn": "জিবরীল (আ.) অসুস্থ নবী ﷺ-এর জন্য এভাবে পড়েছিলেন। নারীকে পড়ার সময় \"আরকীকি\", \"ইউ'যীকি\", \"ইয়াশফীকি\" বলা হয়।",
    "sources": [
@@ -488,9 +508,10 @@
    "primary_source": "সহীহ মুসলিম: ২১৮৬",
    "hadith_grade": "Sahih",
    "recommended_count": 3,
-   "scholar_note": "নারীর জন্য কাফ-এর হরকত (কি) ও শিশুদের জন্য পাঠের রূপ আলিম নিশ্চিত করবেন।",
-   "alim_approved": false,
-   "ikhtilaf_flag": false
+   "scholar_note": "নারীকে পড়ার সময় \"আরকীকি / ইউ'যীকি / ইয়াশফীকি\" রূপ (আলিম নিশ্চিত করেছেন)।",
+   "alim_approved": true,
+   "ikhtilaf_flag": false,
+   "approved_on": "2026-12-09"
   },
   {
    "id": "ruq-children",
@@ -498,7 +519,7 @@
    "kind": "dua",
    "title_bn": "শিশুদের জন্য আশ্রয়ের দোয়া",
    "arabic_uthmani": "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّةِ مِنْ كُلِّ شَيْطَانٍ وَهَامَّةٍ، وَمِنْ كُلِّ عَيْنٍ لاَمَّةٍ",
-   "bangla_pronunciation": "আঊযু বিকালিমা-তিল্লা-হিত তাম্মাতি মিন কুল্লি শাইত্বা-নিউঁ ওয়া হা-ম্মাহ, ওয়া মিন কুল্লি আইনিল লা-ম্মাহ।",
+   "bangla_pronunciation": "",
    "bangla_meaning": "আমি আল্লাহর পরিপূর্ণ বাণীসমূহের আশ্রয় চাই— প্রত্যেক শয়তান ও কষ্টদায়ক প্রাণী থেকে এবং প্রত্যেক ক্ষতিকর নজর থেকে।",
    "how_bn": "নবী ﷺ হাসান ও হুসাইন (রা.)-এর জন্য এভাবে আশ্রয় চাইতেন এবং বলতেন, ইবরাহীম (আ.) ইসমাঈল ও ইসহাক (আ.)-এর জন্য এভাবে আশ্রয় চাইতেন।",
    "sources": [
@@ -511,9 +532,10 @@
    "primary_source": "সহীহ বুখারী: ৩৩৭১",
    "hadith_grade": "Sahih",
    "recommended_count": 3,
-   "alim_approved": false,
+   "alim_approved": true,
    "ikhtilaf_flag": false,
-   "scholar_note": ""
+   "scholar_note": "",
+   "approved_on": "2026-12-09"
   },
   {
    "id": "ruq-home-dhikr",
@@ -532,10 +554,11 @@
    ],
    "primary_source": "সহীহ মুসলিম: ২০১৮",
    "hadith_grade": "Sahih",
-   "alim_approved": false,
+   "alim_approved": true,
    "ikhtilaf_flag": false,
    "scholar_note": "",
-   "bangla_pronunciation": ""
+   "bangla_pronunciation": "",
+   "approved_on": "2026-12-09"
   },
   {
    "id": "ruq-adhan",
@@ -554,10 +577,11 @@
    ],
    "primary_source": "সহীহ বুখারী: ৬০৮",
    "hadith_grade": "Sahih",
-   "alim_approved": false,
+   "alim_approved": true,
    "ikhtilaf_flag": false,
    "scholar_note": "",
-   "bangla_pronunciation": ""
+   "bangla_pronunciation": "",
+   "approved_on": "2026-12-09"
   },
   {
    "id": "ruq-barakah",
@@ -565,10 +589,10 @@
    "kind": "practice",
    "title_bn": "কারো কিছু ভালো লাগলে \"বারাকাল্লাহ\" বলা (নজর থেকে বাঁচার আদব)",
    "arabic_uthmani": "بَارَكَ اللَّهُ",
-   "bangla_pronunciation": "বা-রাকাল্লাহ / মা-শা-আল্লাহ",
+   "bangla_pronunciation": "",
    "bangla_meaning": "নবী ﷺ বলেছেন: \"তোমাদের কেউ নিজের ভাইয়ের এমন কিছু দেখলে, যা তার ভালো লাগে, সে যেন তার জন্য বরকতের দোয়া করে।\"",
    "how_bn": "সাহল ইবনে হুনাইফ (রা.)-এর ঘটনায় নবী ﷺ আমির (রা.)-কে এই নির্দেশ দিয়েছিলেন। কুরআনে নিজের বাগান দেখে \"মা-শা-আল্লাহ, লা কুওয়্যাতা ইল্লা বিল্লাহ\" বলার শিক্ষা আছে (কাহফ ৩৯)।",
-   "scholar_note": "হাদীসে \"বরকতের দোয়া\" আছে, নির্দিষ্ট শব্দ নেই; \"বারাকাল্লাহ\" বা \"আল্লাহুম্মা বারিক আলাইহি\" আলিমের নিশ্চিতকরণ চাই। কাহফ ৩৯-এর সাথে যুক্ত হাদীসটি এখানে ব্যবহার করা হয়নি।",
+   "scholar_note": "হাদীসে \"বরকতের দোয়া\" আছে, নির্দিষ্ট শব্দ নেই; \"বারাকাল্লাহ\" শব্দটি আলিম নিশ্চিত করেছেন। কাহফ ৩৯-এর সাথে যুক্ত হাদীসটি এখানে ব্যবহার করা হয়নি।",
    "quran_extra": {
     "ref": "18:39",
     "arabic_uthmani": "وَلَوْلَا إِذْ دَخَلْتَ جَنَّتَكَ قُلْتَ مَا شَاءَ اللَّهُ لَا قُوَّةَ إِلَّا بِاللَّهِ ۚ إِن تَرَنِ أَنَا۠ أَقَلَّ مِنكَ مَالࣰا وَوَلَدࣰا"
@@ -588,8 +612,9 @@
    "primary_source": "সুনানে ইবনে মাজাহ: ৩৫০৯; আল-কুরআন: ১৮:৩৯",
    "hadith_grade": "Sahih",
    "recommended_count": 1,
-   "alim_approved": false,
-   "ikhtilaf_flag": false
+   "alim_approved": true,
+   "ikhtilaf_flag": false,
+   "approved_on": "2026-12-09"
   },
   {
    "id": "ruq-eye-wash",
@@ -620,8 +645,9 @@
    ],
    "primary_source": "সহীহ মুসলিম: ২১৮৮; আবু দাউদ: ৩৮৮০; ইবনে মাজাহ: ৩৫০৯",
    "hadith_grade": "Sahih (মুসলিম, ইবনে মাজাহ); আবু দাউদ ৩৮৮০-এ মতভেদ",
-   "alim_approved": false,
-   "bangla_pronunciation": ""
+   "alim_approved": true,
+   "bangla_pronunciation": "",
+   "approved_on": "2026-12-09"
   }
  ],
  "excluded": [

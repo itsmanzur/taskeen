@@ -37,8 +37,10 @@ for (const it of data.items.filter(i => i.kind !== 'ref')) {
 // ৪) বাদ-তালিকায় দুর্বল সাবিত-হাদীস আছে এবং কোনো আইটেমের সূত্রে নেই
 assert.ok(data.excluded.some(x => x.source.includes('৩৮৮৫')));
 assert.ok(!data.items.some(i => i.sources.some(s => s.book.includes('আবু দাউদ') && s.number === '৩৮৮৫')));
-// ৫) গেট: ডিফল্টে কিছুই অনুমোদিত নয় → কিছুই প্রকাশ হয় না
+// ৫) গেট: প্রকাশিত = অনুমোদিত; অনুমোদিতের তারিখ আছে; নতুন আইটেমে উচ্চারণ নেই (আলিমের সিদ্ধান্ত)
 assert.equal(r.publishedItems().length, data.items.filter(i => i.alim_approved).length);
+assert.ok(data.items.filter(i => i.alim_approved).every(i => !!i.approved_on));
+assert.ok(data.items.filter(i => i.kind !== 'ref').every(i => !i.bangla_pronunciation));
 // ৬) গেট যুক্তি: অনুমোদিত আইটেম আসে, অযাচাইকৃত ref আসে না, অনুমোদনহীন আসে না
 const base = data.items.find(i => i.kind === 'recitation');
 const refItem = data.items.find(i => i.kind === 'ref');
