@@ -1,0 +1,119 @@
+import { useMemo, useState } from 'react';
+import { ShieldCheck, AlertTriangle, ChevronDown } from 'lucide-react';
+import { TaskeenItem } from '../types';
+import { isQuranicSource, QURAN_AUDIO_PENDING_MSG } from '../lib/quranAudio';
+import {
+  RUQYAH_SECTIONS, RUQYAH_FOOTER, RUQYAH_DEFAULT_RECITER, publishedItems, publishedPages, sectionItems,
+  RuqyahItem, RuqyahSectionId,
+} from '../lib/ruqyah';
+
+const bn = (n: number) => n.toLocaleString('bn-BD', { useGrouping: false });
+
+/** রুকইয়াহ শারইয়াহ হাব (#২৫, ধাপ ২): আলিম-অনুমোদিত কনটেন্ট দেখায়; অনুমোদনহীন কিছুই আসে না (lib/ruqyah.ts গেট)। */
+export default function RuqyahView({ entries, notify }: { entries: TaskeenItem[]; notify: (m: string) => void }) {
+  const items = useMemo(() => publishedItems(undefined, entries), [entries]);
+  const pages = useMemo(() => publishedPages(), []);
+  const sections = RUQYAH_SECTIONS.filter((s) => sectionItems(s.id, items).length > 0);
+  const [active, setActive] = useState<RuqyahSectionId | ''>('');
+  const current = (active || sections[0]?.id || 'core') as RuqyahSectionId;
+  const list = sectionItems(current, items);
+  const intro = pages.find((p) => p.id === 'ruq-page-what');
+  const guides = pages.filter((p) => p.id !== 'ruq-page-what');
+  const [openPage, setOpenPage] = useState<string>('');
+
+  return (
+    <div className="p-6 max-w-6xl mx-auto w-full space-y-4 animate-view">
+      <div className="ts-bento-card ts-card-accent-left p-5 space-y-3">
+        <h2 className="font-serif-bn font-bold text-xl flex items-center gap-2"><ShieldCheck className="w-5 h-5" /> রুকইয়াহ শারইয়াহ</h2>
+        {intro && <p className="text-sm leading-7">{intro.body_bn}</p>}
+        <p className="text-[11px] opacity-70">
+          শুধু কুরআন ও সহীহ হাদীসে প্রমাণিত দোয়া; প্রতিটির সূত্র নিচে দেখুন। ডিফল্ট কারী: {RUQYAH_DEFAULT_RECITER.name_bn} (পরে বদলানো যাবে)।
+        </p>
+      </div>
+
+      {guides.length > 0 && (
+        <div className="ts-bento-card p-3 space-y-1.5">
+          {guides.map((g) => {
+            const open = openPage === g.id;
+            return (
+              <div key={g.id} className="rounded-lg border border-transparent">
+                <button onClick={() => setOpenPage(open ? '' : g.id)} aria-expanded={open}
+                  className="w-full flex items-center justify-between gap-2 px-3 py-2 text-sm font-semibold text-left hover:bg-black/5 rounded-lg">
+                  <span className="flex items-center gap-2">{g.id === 'ruq-page-redflags' && <AlertTriangle className="w-4 h-4" />}{g.title_bn}</span>
+                  <ChevronDown className={`w-4 h-4 transition ${open ? 'rotate-180' : ''}`} />
+                </button>
+                {open && (
+                  <div className="px-3 pb-3 space-y-2">
+                    <p className="text-sm leading-7">{g.body_bn}</p>
+                    {g.sources.length > 0 && (
+                      <p className="text-[11px] opacity-75">সূত্র: {g.sources.map((s) => `${s.book} ${s.number}`).join(' · ')}</p>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div className="lg:col-span-4 ts-bento-card p-3 space-y-1.5 self-start">
+          {sections.map((s) => {
+            const on = current === s.id;
+            return (
+              <button key={s.id} onClick={() => setActive(s.id)} aria-pressed={on}
+                className={`w-full text-left px-3 py-2 rounded-lg border transition ${on ? 'bg-[#0E5A45] text-white border-[#0E5A45]' : 'border-transparent hover:bg-black/5'}`}>
+                <span className="flex justify-between items-center text-sm font-semibold">
+                  <span>{s.title_bn}</span><span className="text-xs opacity-75">{bn(sectionItems(s.id, items).length)}টি</span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="lg:col-span-8 space-y-3">
+          {list.map((it) => <ItemCard key={it.id} it={it} notify={notify} />)}
+          {list.length === 0 && <div className="ts-bento-card p-5 text-sm opacity-80">এই বিভাগে এখনো অনুমোদিত কনটেন্ট নেই।</div>}
+        </div>
+      </div>
+
+      <p className="text-center text-xs opacity-80 pt-2" role="note">{RUQYAH_FOOTER}</p>
+    </div>
+  );
+}
+
+function ItemCard({ it, notify }: { it: RuqyahItem; notify: (m: string) => void }) {
+  const [openSrc, setOpenSrc] = useState(false);
+  const quranic = isQuranicSource(it.primary_source) || it.sources.some((s) => s.book === 'আল-কুরআন');
+  return (
+    <article className="ts-bento-card p-4 space-y-3">
+      <header className="flex flex-wrap items-start justify-between gap-2">
+        <h3 className="font-serif-bn font-bold text-base">{it.title_bn}</h3>
+        {it.ikhtilaf_flag && (
+          <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300" title="এ বিষয়ে আলিমদের মধ্যে মতভেদ আছে">মতভেদ আছে</span>
+        )}
+      </header>
+
+      {it.arabic_uthmani && <p className="font-arabic-amiri text-2xl text-right whitespace-pre-line" lang="ar">{it.arabic_uthmani}</p>}
+      {it.bangla_meaning && <p className="text-sm leading-7 whitespace-pre-line">{it.bangla_meaning}</p>}
+      {it.how_bn && <p className="text-xs leading-6 opacity-85"><strong>কীভাবে:</strong> {it.how_bn}</p>}
+      {it.recommended_count ? <p className="text-xs opacity-75">সংখ্যা: {bn(Number(it.recommended_count))} বার</p> : null}
+      {it.scholar_note && <p className="text-xs rounded-lg bg-black/5 p-2 leading-6">{it.scholar_note}</p>}
+
+      <div className="flex flex-wrap items-center gap-3 text-[11px]">
+        <button onClick={() => setOpenSrc(!openSrc)} aria-expanded={openSrc} className="underline opacity-80">সূত্র ও মান {openSrc ? '▲' : '▼'}</button>
+        {quranic && it.arabic_uthmani && (
+          <button onClick={() => notify(QURAN_AUDIO_PENDING_MSG)} className="underline opacity-80">তিলাওয়াত শুনুন</button>
+        )}
+      </div>
+      {openSrc && (
+        <ul className="text-[11px] space-y-1 opacity-85">
+          {it.sources.length === 0 && <li>{it.primary_source}{it.hadith_grade ? ` — ${it.hadith_grade}` : ''}</li>}
+          {it.sources.map((s, i) => (
+            <li key={i}><strong>{s.book} {s.number}</strong> — {s.grade}{s.note ? ` (${s.note})` : ''}</li>
+          ))}
+        </ul>
+      )}
+    </article>
+  );
+}

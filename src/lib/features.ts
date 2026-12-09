@@ -17,6 +17,7 @@ export const FEATURES: FeatureInfo[] = [
   { id: 'amal', group: 'worship', desc: 'দৈনিক আমল, অভ্যাস ও রাতের মুহাসাবাহ।' },
   { id: 'revision', group: 'worship', desc: 'নির্দিষ্ট বিরতিতে পুনরাবৃত্তি করে দোয়া মুখস্থ ও রিভিশন।' },
   { id: 'situations', group: 'worship', desc: 'অবস্থা বা পরিস্থিতি অনুযায়ী উপযুক্ত দোয়া খুঁজুন।' },
+  { id: 'ruqyah', group: 'worship', desc: 'শুধু কুরআন ও সহীহ হাদীসে প্রমাণিত রুকইয়াহ ও আশ্রয়ের দোয়া — সূত্র, মান ও মতভেদ-চিহ্নসহ।' },
   { id: 'ramadan', group: 'worship', desc: 'সাহরি-ইফতার, তারাবিহ ও রমজানের দৈনিক ট্র্যাকার।' },
   { id: 'lists', group: 'worship', desc: 'নিজের দোয়ার তালিকা ও ধাপে ধাপে গাইডেড পাঠ।' },
   { id: 'zakat', group: 'life', desc: 'নিসাব অনুযায়ী যাকাতের হিসাব, আদায়ের খাতা, ফিতরা ও মাসিক সদকা।' },

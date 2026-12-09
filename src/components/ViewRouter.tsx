@@ -2,6 +2,7 @@ import { PeerReviews } from '../hooks/usePeerReviews';
 import { DuaListsApi } from '../hooks/useDuaLists';
 import ListsView from './ListsView';
 import RamadanView from './RamadanView';
+import RuqyahView from './RuqyahView';
 import SituationsView from './SituationsView';
 import RevisionView from './RevisionView';
 import { SrsApi } from '../hooks/useSrs';
@@ -273,6 +274,8 @@ export default function ViewRouter(props: ViewRouterProps) {
             onOpenItem={(it) => { onSelectItem(it); setActiveView('library'); }}
           />
         )}
+
+        {activeView === 'ruqyah' && <RuqyahView entries={items} notify={notify} />}
 
         {activeView === 'ramadan' && (
           <RamadanView
