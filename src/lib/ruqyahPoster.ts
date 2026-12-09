@@ -2,7 +2,7 @@ import type { TaskeenItem } from '../types';
 import type { RuqyahItem } from './ruqyah';
 
 /** শেয়ার-পোস্টার (#২৫ ধাপ ৭): শুধু আলিম-অনুমোদিত (publishedItems), পাঠযোগ্য আরবিসহ আইটেম; বিদ্যমান পোস্টার-এক্সপোর্টের ফরম্যাটে। */
-const gradeBn = (g: string) => g.replace(/Hasan/g, 'হাসান').replace(/Sahih/g, 'সহীহ');
+export const gradeBn = (g: string) => g.replace(/Hasan/g, 'হাসান').replace(/Sahih/g, 'সহীহ');
 export const POSTER_IKHTILAF_NOTE = 'রুকইয়ায় এর নির্দিষ্ট ব্যবহারে আলিমদের মতভেদ আছে';
 
 export function toPosterItem(it: RuqyahItem): TaskeenItem {

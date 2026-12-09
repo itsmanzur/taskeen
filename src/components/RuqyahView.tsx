@@ -6,6 +6,7 @@ import { RuqyahRoutineApi } from '../hooks/useRuqyahRoutine';
 import { RuqyahNotesApi } from '../hooks/useRuqyahNotes';
 import RuqyahNotes from './RuqyahNotes';
 import { posterItems } from '../lib/ruqyahPoster';
+import { exportRuqyahBooklet } from '../lib/ruqyahBookletExport';
 import { SLOTS, slotClock, slotMinutes } from '../lib/ruqyahRoutine';
 import { computePrayerTimesForPrefs, PrayerPrefsInput } from '../lib/prayerTimes';
 import { isQuranicSource, QURAN_AUDIO_PENDING_MSG } from '../lib/quranAudio';
@@ -28,6 +29,14 @@ export default function RuqyahView({ entries, notify, routine, notes, onOpenPost
   const guides = pages.filter((p) => p.id !== 'ruq-page-what');
   const [openPage, setOpenPage] = useState<string>('');
   const [guided, setGuided] = useState(false);
+  const [booklet, setBooklet] = useState(false);
+  const downloadBooklet = async () => {
+    setBooklet(true);
+    try {
+      const r = await exportRuqyahBooklet(entries);
+      notify(r === 'saved' ? 'পুস্তিকা PDF সংরক্ষিত হয়েছে' : r === 'empty' ? 'পুস্তিকার জন্য অনুমোদিত কনটেন্ট নেই' : 'সংরক্ষণ বাতিল করা হয়েছে');
+    } catch (e) { notify(`পুস্তিকা তৈরি করা যায়নি: ${String(e)}`); } finally { setBooklet(false); }
+  };
   const times = useMemo(() => {
     let pp: PrayerPrefsInput = { name: 'ঢাকা', lat: 23.8103, lng: 90.4125, tz: 6, method: 'Karachi', madhab: 'Hanafi' };
     try { const saved = localStorage.getItem('taskeen_prayer_prefs_v1'); if (saved) pp = { ...pp, ...JSON.parse(saved) }; } catch { /* default */ }
@@ -51,6 +60,7 @@ export default function RuqyahView({ entries, notify, routine, notes, onOpenPost
           শুধু কুরআন ও সহীহ হাদীসে প্রমাণিত দোয়া; প্রতিটির সূত্র নিচে দেখুন। ডিফল্ট কারী: {RUQYAH_DEFAULT_RECITER.name_bn} (পরে বদলানো যাবে)।
         </p>
         <button onClick={() => setGuided(true)} className="px-4 py-2 rounded-xl bg-[#0E5A45] text-white text-xs font-semibold">গাইডেড সেশন শুরু করুন</button>
+        <button onClick={downloadBooklet} disabled={booklet} className="ml-2 px-4 py-2 rounded-xl border border-[#0E5A45] text-[#0A4736] text-xs font-semibold disabled:opacity-50">{booklet ? 'পুস্তিকা তৈরি হচ্ছে…' : 'প্রিন্টযোগ্য পুস্তিকা (PDF)'}</button>
       </div>
 
       {guides.length > 0 && (
