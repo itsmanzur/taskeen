@@ -16,7 +16,7 @@
 2. টেস্ট বিল্ড: `Build-Msix.bat -SelfSign` → স্ক্রিপ্টের ছাপানো দুটো কমান্ড Admin PowerShell-এ চালিয়ে ইনস্টল
 3. ইনস্টল-করা অ্যাপে দেখুন: চালু হয় কিনা, ডেটা সেভ হয় কিনা (বন্ধ করে আবার খুলুন), নোটিফিকেশন আসে কিনা, গ্লোবাল শর্টকাট, PDF/পোস্টার সেভ-ডায়ালগ, সূত্র যাচাই (ইন্টারনেট), ট্রে
 4. টেস্ট শেষে আনইনস্টল: `Get-AppxPackage Taskeen.Local | Remove-AppxPackage`
-5. Store বিল্ড (identity বসানোর পর): `Build-Msix.bat` → `store\out\Taskeen_0.4.4.0_x64.msix` (আনসাইনড; Store সই করে — জমার আগে Partner Center-এর নথিতে এটা আবার মিলিয়ে নেব)
+5. Store বিল্ড (identity বসানোর পর): `Build-Msix.bat` → `store\out\Taskeen_0.4.5.0_x64.msix` (আনসাইনড; Store সই করে — জমার আগে Partner Center-এর নথিতে এটা আবার মিলিয়ে নেব)
 
 ## জমা দেওয়া
 - [ ] Pricing & availability: ফ্রি, বাজার নির্বাচন

@@ -26,6 +26,7 @@ Taskeen is a calm desktop companion for daily dua, durood and istighfar — buil
 - Make a dua wallpaper for your desktop (optional daily change, off by default)
 - Zakat estimate by nisab, payment record, fitrah and sadaqah summary (an aid, not a fatwa)
 - Private income-and-expense ledger with monthly budget, a diary, family/household tasks and simple health habits
+- Ruqyah Shar'iyyah: a calm section of Quran verses and authentic duas, each with its source and grading; step-by-step guided reading, optional morning/evening/bedtime reminders (off by default), private notes and a printable booklet. A religious aid — not a fatwa or medical treatment
 - Choose which features appear in the sidebar and on the dashboard
 - Make your own lists; export a dua or list as a PDF or poster
 - Your data stays on your computer, encrypted. No account, no ads, no analytics.
@@ -51,6 +52,7 @@ Reference verification is ongoing. Entries are marked with their verification st
 - দোয়ার ওয়ালপেপার বানিয়ে ডেস্কটপে বসানো (ঐচ্ছিক প্রতিদিন বদল, ডিফল্টে বন্ধ)
 - নিসাব অনুযায়ী যাকাতের আনুমানিক হিসাব, আদায়ের খাতা, ফিতরা ও সদকার সারসংক্ষেপ (হিসাবের সহায়ক, ফতোয়া নয়)
 - ব্যক্তিগত আয়-ব্যয় খাতা ও মাসিক বাজেট, ডায়েরি, পরিবার/ঘরের কাজ ও সহজ স্বাস্থ্য-অভ্যাস
+- রুকইয়াহ শারইয়াহ: সূত্র ও মানসহ কুরআনের আয়াত ও সহীহ দোয়ার শান্ত একটি অংশ; ধাপে ধাপে গাইডেড পাঠ, ঐচ্ছিক সকাল/সন্ধ্যা/ঘুমের আগের রিমাইন্ডার (ডিফল্টে বন্ধ), ব্যক্তিগত নোট ও প্রিন্টযোগ্য পুস্তিকা। এটি ধর্মীয় আমলের সহায়ক — ফতোয়া বা চিকিৎসা নয়
 - সাইডবার ও ড্যাশবোর্ডে কোন ফিচার দেখাবে তা নিজে ঠিক করা
 - নিজের তালিকা বানানো; দোয়া বা তালিকা PDF/পোস্টার হিসেবে এক্সপোর্ট
 - আপনার তথ্য এনক্রিপ্টেড অবস্থায় আপনার কম্পিউটারেই থাকে। অ্যাকাউন্ট, বিজ্ঞাপন বা অ্যানালিটিক্স নেই।
@@ -59,6 +61,17 @@ Reference verification is ongoing. Entries are marked with their verification st
 সূত্র যাচাইয়ের কাজ চলমান। প্রতিটি এন্ট্রির যাচাই-অবস্থা অ্যাপের ভেতরে দেখানো হয়; যেগুলো এখনো যাচাই হয়নি সেগুলো সেভাবেই চিহ্নিত। কোনো ভুল পেলে জানাবেন।
 
 ## What's new
+### 0.4.5
+- New: Ruqyah Shar'iyyah — Quran verses and authentic duas with their sources and gradings (only reviewed entries are shown), step-by-step guided reading with a counter and calm mode, optional morning/evening/bedtime reminders (off by default), private notes, and posters or a printable PDF booklet. It is a religious aid, not a fatwa or medical treatment.
+- Fixed: the daily adhkar ticks (morning/evening dhikr, istighfar, durood) now start fresh every day, so "My day" and the dashboard score no longer carry over yesterday's ticks.
+- Improved: the old Ruqyah playlist in the Quran page has moved into the new Ruqyah section.
+- Tip: to update, open Microsoft Store → Library → Get updates.
+### বাংলায় (০.৪.৫)
+- নতুন: রুকইয়াহ শারইয়াহ — সূত্র ও মানসহ কুরআনের আয়াত ও সহীহ দোয়া (শুধু পর্যালোচিত এন্ট্রি দেখানো হয়), কাউন্টার ও শান্ত মোডসহ ধাপে ধাপে গাইডেড পাঠ, ঐচ্ছিক সকাল/সন্ধ্যা/ঘুমের আগের রিমাইন্ডার (ডিফল্টে বন্ধ), ব্যক্তিগত নোট এবং পোস্টার বা প্রিন্টযোগ্য PDF পুস্তিকা। এটি ধর্মীয় আমলের সহায়ক — ফতোয়া বা চিকিৎসা নয়।
+- ঠিক করা: দৈনিক আমলের টিক (সকাল/সন্ধ্যার যিকির, ইস্তেগফার, দরূদ) এখন প্রতিদিন নতুন করে শুরু হয়; "আমার দিন" ও ড্যাশবোর্ডের স্কোরে আগের দিনের টিক আর থেকে যায় না।
+- উন্নত: কুরআন পেজের পুরনো রুকইয়াহ প্লেলিস্ট নতুন রুকইয়াহ অংশে চলে এসেছে।
+- আপডেট পেতে: Microsoft Store → Library → Get updates।
+
 ### 0.4.4
 - New: Wallpaper — turn a verified dua into a desktop wallpaper, with an optional daily change (off by default) and one-click restore.
 - New: Mark missed prayers on past dates, or a whole range at once.
@@ -98,7 +111,7 @@ Lifestyle (বিকল্প: Books & reference)
 GitHub: https://github.com/itsmanzur/taskeen  ·  Email: itsmanzur@gmail.com
 
 ## Age rating (IARC) — প্রশ্নের উত্তর সম্ভাব্য
-সহিংসতা/যৌনতা/ভাষা/জুয়া/ইউজার-জেনারেটেড কনটেন্ট/অনলাইন শেয়ারিং: সব "না"। ইন্টারনেট ব্যবহার: হ্যাঁ (শুধু ঐচ্ছিক সূত্র-যাচাই ও সিঙ্ক)। ফলাফল সাধারণত "সবার জন্য"। শেষে নিজে প্রশ্নগুলো পড়ে নিশ্চিত করুন।
+সহিংসতা/যৌনতা/ভাষা/জুয়া/ইউজার-জেনারেটেড কনটেন্ট/অনলাইন শেয়ারিং: সব "না"। ইন্টারনেট ব্যবহার: হ্যাঁ (শুধু ঐচ্ছিক সূত্র-যাচাই ও সিঙ্ক)। ফলাফল সাধারণত "সবার জন্য"। শেষে নিজে প্রশ্নগুলো পড়ে নিশ্চিত করুন। (০.৪.৫: রুকইয়াহ অংশ যুক্ত — এটি ধর্মীয় আমল/দোয়ার কনটেন্ট; স্বাস্থ্য/চিকিৎসার দাবি নেই, তবু প্রশ্নাবলি আবার পড়ে দেখুন।)
 
 ## Certification notes (জমার সময় "Notes for certification")
 This is a packaged desktop app (Tauri/WebView2) and declares the runFullTrust capability, because it uses a native process to store an encrypted local database, show notifications, register an optional global shortcut and, only when the user asks, set the desktop wallpaper. Network use is limited to optional Quran/hadith text lookup (raw.githubusercontent.com) and optional user-configured encrypted backup sync. No login is required to test.

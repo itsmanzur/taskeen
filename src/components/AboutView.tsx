@@ -52,7 +52,7 @@ export default function AboutView({ nativeDbHash, dbVerified, onOpenFeedbackModa
             <div className="flex items-center gap-2 flex-wrap">
               <h1 className="font-serif-bn text-2xl font-bold">তাসকীন (Taskeen)</h1>
               <span className="text-xs px-2.5 py-0.5 rounded-full bg-white/20 font-mono-code font-semibold">
-                v0.4.4
+                v0.4.5
               </span>
             </div>
             <p className="text-sm opacity-90">

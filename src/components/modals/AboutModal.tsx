@@ -29,7 +29,7 @@ export default function AboutModal({
               <button onClick={() => onClose()}>✕</button>
             </div>
             <div className="p-3 rounded-xl bg-[#F4F7F5] space-y-1 font-mono-code text-[11px]">
-              <div>ভার্সন: v0.4.4 (All-in-One Offline Edition)</div>
+              <div>ভার্সন: v0.4.5 (All-in-One Offline Edition)</div>
               <div>তাহকীক এন্ট্রি: {verifiedTotal}/{itemsCount} যাচাইকৃত</div>
               <div>
                 SQLite SHA-256: {nativeDbHash || 'Browser Preview'}{' '}
@@ -61,7 +61,7 @@ export default function AboutModal({
               <div className="flex gap-2">
                 <button
                   onClick={() => {
-                    const report = `Taskeen Feedback Report\nVersion: v0.4.4\nDB Hash: ${nativeDbHash || 'N/A'}\nCategory: ${fbCat}\nDate: ${new Date().toISOString()}\nDetails:\n${fbText}`;
+                    const report = `Taskeen Feedback Report\nVersion: v0.4.5\nDB Hash: ${nativeDbHash || 'N/A'}\nCategory: ${fbCat}\nDate: ${new Date().toISOString()}\nDetails:\n${fbText}`;
                     navigator.clipboard?.writeText(report);
                     notify('ফিডব্যাক রিপোর্ট কপি হয়েছে!');
                   }}
@@ -71,7 +71,7 @@ export default function AboutModal({
                 </button>
                 <button
                   onClick={async () => {
-                    const report = `Taskeen Feedback Report\nVersion: v0.4.4\nDB Hash: ${nativeDbHash || 'N/A'}\nCategory: ${fbCat}\nDate: ${new Date().toISOString()}\nDetails:\n${fbText}`;
+                    const report = `Taskeen Feedback Report\nVersion: v0.4.5\nDB Hash: ${nativeDbHash || 'N/A'}\nCategory: ${fbCat}\nDate: ${new Date().toISOString()}\nDetails:\n${fbText}`;
                     const res = await saveTextFile(`taskeen-feedback-${Date.now()}.txt`, report, 'text/plain', 'টেক্সট ফাইল', ['txt']).catch((e) => {
                       notify(String(e));
                       return 'error' as const;
