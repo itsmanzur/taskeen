@@ -7,6 +7,7 @@ import SituationsView from './SituationsView';
 import RevisionView from './RevisionView';
 import { SrsApi } from '../hooks/useSrs';
 import { SrsReminderApi } from '../hooks/useSrsReminder';
+import { RuqyahRoutineApi } from '../hooks/useRuqyahRoutine';
 import { TodayDuaApi } from '../hooks/useTodayDua';
 import { GlobalShortcutsApi } from '../hooks/useGlobalShortcuts';
 import { RamadanStateApi } from '../hooks/useRamadanState';
@@ -77,6 +78,7 @@ export interface ViewRouterProps {
   globalShortcuts: GlobalShortcutsApi;
   srs: SrsApi;
   srsReminder: SrsReminderApi;
+  ruqyahRoutine: RuqyahRoutineApi;
   calendar: CalendarEventsApi;
   qaza: QazaApi;
   zakat: ZakatApi;
@@ -121,7 +123,7 @@ export interface ViewRouterProps {
 export default function ViewRouter(props: ViewRouterProps) {
   const {
     activeView, setActiveView, darkMode, theme, changeTheme, uiPrefs, updateUiPrefs, notify, items,
-    library, reading, amal, notesApi, favorites, setFavorites, review, peer, duaLists, ramadan, srs, srsReminder, calendar, qaza, zakat, ledger, journal, household, health, featurePrefs, wallpaperAuto, globalShortcuts, todayDua, onOpenFocus, onOpenPoster, corrections, exportReview,
+    library, reading, amal, notesApi, favorites, setFavorites, review, peer, duaLists, ramadan, srs, srsReminder, ruqyahRoutine, calendar, qaza, zakat, ledger, journal, household, health, featurePrefs, wallpaperAuto, globalShortcuts, todayDua, onOpenFocus, onOpenPoster, corrections, exportReview,
     tadabburNotes, setTadabburNotes, setCounts, dailyDone, setDailyDone, reminders, setReminders,
     target, setTarget, currentCount, totalCount, incrementTasbih, audio, privacyBlur, setPrivacyBlur,
     hasPin, nativeDbHash, nativeDbVerified, exportJson, onSelectItem, onOpenShare, onOpenPin,
@@ -275,7 +277,7 @@ export default function ViewRouter(props: ViewRouterProps) {
           />
         )}
 
-        {activeView === 'ruqyah' && <RuqyahView entries={items} notify={notify} />}
+        {activeView === 'ruqyah' && <RuqyahView entries={items} notify={notify} routine={ruqyahRoutine} />}
 
         {activeView === 'ramadan' && (
           <RamadanView

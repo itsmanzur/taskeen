@@ -2,6 +2,9 @@ import { useMemo, useState } from 'react';
 import { ShieldCheck, AlertTriangle, ChevronDown } from 'lucide-react';
 import { TaskeenItem } from '../types';
 import RuqyahGuided from './RuqyahGuided';
+import { RuqyahRoutineApi } from '../hooks/useRuqyahRoutine';
+import { SLOTS, slotClock, slotMinutes } from '../lib/ruqyahRoutine';
+import { computePrayerTimesForPrefs, PrayerPrefsInput } from '../lib/prayerTimes';
 import { isQuranicSource, QURAN_AUDIO_PENDING_MSG } from '../lib/quranAudio';
 import {
   RUQYAH_SECTIONS, RUQYAH_FOOTER, RUQYAH_DEFAULT_RECITER, publishedItems, publishedPages, sectionItems,
@@ -11,7 +14,7 @@ import {
 const bn = (n: number) => n.toLocaleString('bn-BD', { useGrouping: false });
 
 /** রুকইয়াহ শারইয়াহ হাব (#২৫, ধাপ ২): আলিম-অনুমোদিত কনটেন্ট দেখায়; অনুমোদনহীন কিছুই আসে না (lib/ruqyah.ts গেট)। */
-export default function RuqyahView({ entries, notify }: { entries: TaskeenItem[]; notify: (m: string) => void }) {
+export default function RuqyahView({ entries, notify, routine }: { entries: TaskeenItem[]; notify: (m: string) => void; routine: RuqyahRoutineApi }) {
   const items = useMemo(() => publishedItems(undefined, entries), [entries]);
   const pages = useMemo(() => publishedPages(), []);
   const sections = RUQYAH_SECTIONS.filter((s) => sectionItems(s.id, items).length > 0);
@@ -22,6 +25,11 @@ export default function RuqyahView({ entries, notify }: { entries: TaskeenItem[]
   const guides = pages.filter((p) => p.id !== 'ruq-page-what');
   const [openPage, setOpenPage] = useState<string>('');
   const [guided, setGuided] = useState(false);
+  const times = useMemo(() => {
+    let pp: PrayerPrefsInput = { name: 'ঢাকা', lat: 23.8103, lng: 90.4125, tz: 6, method: 'Karachi', madhab: 'Hanafi' };
+    try { const saved = localStorage.getItem('taskeen_prayer_prefs_v1'); if (saved) pp = { ...pp, ...JSON.parse(saved) }; } catch { /* default */ }
+    return computePrayerTimesForPrefs(new Date(), pp);
+  }, []);
 
   if (guided) {
     return (
@@ -66,6 +74,26 @@ export default function RuqyahView({ entries, notify }: { entries: TaskeenItem[]
           })}
         </div>
       )}
+
+      <div className="ts-bento-card p-4 space-y-2">
+        <h3 className="font-serif-bn font-bold text-sm">হিফাযতের নিয়মিত রিমাইন্ডার (ঐচ্ছিক)</h3>
+        <p className="text-[11px] opacity-75 leading-5">নিঃশব্দ নোটিফিকেশন; ওয়াক্ত-অনুযায়ী প্রতিদিন একবার। কোনো পড়ার তথ্য জমা হয় না।</p>
+        {SLOTS.map((sl) => {
+          const p = routine.prefs[sl.id];
+          const m = slotMinutes(times, sl.id, p.offset);
+          return (
+            <div key={sl.id} className="flex flex-wrap items-center gap-2 text-xs">
+              <label className="flex items-center gap-2 min-w-[9rem] font-semibold">
+                <input type="checkbox" checked={p.enabled} onChange={(e) => routine.setPrefs({ ...routine.prefs, [sl.id]: { ...p, enabled: e.target.checked } })} /> {sl.title_bn}
+              </label>
+              <select disabled={!p.enabled} value={p.offset} aria-label={sl.title_bn + ' — সময়'} onChange={(e) => routine.setPrefs({ ...routine.prefs, [sl.id]: { ...p, offset: Number(e.target.value) } })} className="px-2 py-1 rounded border bg-transparent">
+                {sl.offsets.map((o) => <option key={o} value={o}>{sl.anchor_bn} {bn(o)} মিনিট পর</option>)}
+              </select>
+              {m !== null && <span className="opacity-70 font-mono-code">আজ ≈ {slotClock(m)}</span>}
+            </div>
+          );
+        })}
+      </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div className="lg:col-span-4 ts-bento-card p-3 space-y-1.5 self-start">
